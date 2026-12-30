@@ -1,0 +1,299 @@
+\section{Marc conceptual i estat de l’art}
+\label{sec:estat-art}
+
+El problema plantejat al capítol anterior es pot estudiar des de tres
+perspectives. La teoria de cues ajuda a identificar què es decideix quan les
+tasques competeixen pels mateixos recursos. La simulació permet repetir
+aquesta decisió sota condicions controlades. Finalment, les eines existents
+permeten situar l’aportació de QueueScope i concretar quina part del flux
+experimental resol cadascuna.
+
+La revisió se centra en les tasques en segon pla de les aplicacions web. La
+literatura sobre processadors i computació distribuïda aporta conceptes
+transferibles, com ara l’equitat, l’envelliment o la comparació d’algorismes
+amb entrades comunes. S’hi recorre quan ajuda a explicar el model o a definir
+un criteri d’avaluació. Els planificadors amb garanties estrictes de temps
+real i els sistemes amb dependències complexes entre tasques queden fora de
+la comparació.
+
+\subsection{Processament asíncron i cues de treball}
+
+En una cua de treball, el productor és el component que crea la tasca amb
+les dades necessàries per executar-la. El consumidor és el component que
+la recull. En el context d’aquest treball, aquesta funció correspon al
+procés de treball que també l’executa. La cua fa de punt de trobada entre
+tots dos. D’aquesta manera, una entrada sobtada de feina es pot convertir
+en tasques pendents que els processos atenen quan tenen capacitat
+\parencite{harchol2013performance}. En el model de QueueScope, cada tasca
+té un instant d’arribada, una durada de servei i una prioritat inicial.
+L’estat i el procés assignat es determinen durant l’execució.
+
+Una cua operativa ha de gestionar també la comunicació entre els
+components. RabbitMQ és un \emph{broker}, és a dir, un intermediari que rep
+i distribueix missatges. La seva documentació indica que, amb diversos
+consumidors, missatges retornats a la cua o prioritats, l’ordre efectiu de
+lliurament pot variar respecte de l’ordre d’entrada
+\parencite{rabbitmqPriority}. BullMQ, una biblioteca de cues per a Node.js,
+documenta que les tasques amb el mateix nivell de prioritat mantenen l’ordre
+d’arribada i que el cost d’inserir una tasca prioritzada creix de manera
+logarítmica amb el nombre de tasques del conjunt ordenat
+\parencite{bullmqPrioritized}. Són decisions d’implementació de cues
+operatives. L’experiment del TFM compara l’efecte de la regla de selecció
+sobre els temps simulats.
+
+La concurrència, entesa com l’execució de diverses tasques durant un mateix
+període, obliga a distingir l’ordre de selecció, el d’inici i el de
+finalització. Amb dos processos lliures, es pot assignar primer una tasca
+llarga i, tot seguit, una de curta. La segona pot acabar abans que la
+primera. En una execució no preemptiva, cada tasca conserva el procés
+assignat fins que acaba i la política torna a intervenir quan hi ha
+capacitat per atendre alguna de les tasques pendents. El model abstrau
+aspectes de les cues operatives com les confirmacions de lliurament,
+la replicació i els reintents.
+
+\subsection{Fonaments de planificació de tasques}
+
+La planificació resol quina tasca pendent rep un recurs disponible. És
+dinàmica perquè hi pot haver noves arribades mentre se n’executen d’altres.
+Es pren en línia, és a dir, amb la informació disponible en el moment de
+la tria. Amb un nombre fix de processos, les polítiques ordenen l’accés a
+la mateixa capacitat de servei.
+
+\subsubsection{FIFO}
+
+FIFO atén les tasques segons l’ordre d’arribada. La regla permet establir
+una línia base fàcil d’interpretar. Quan dues tasques arriben al mateix
+instant, cal un desempat estable per poder reproduir la decisió. Amb
+aquesta disciplina, una tasca urgent pot esperar darrere de feina que ja
+era a la cua, i una tasca llarga situada al davant pot endarrerir tasques
+curtes. L’ordre d’arribada és un criteri clar. Considerar-lo equitatiu
+requereix també definir quina mena de tracte es vol garantir.
+
+\subsubsection{Prioritat estricta}
+
+La prioritat estricta selecciona primer la tasca amb més prioritat inicial.
+FIFO es pot aplicar entre tasques del mateix nivell. La regla afavoreix el
+servei preferent d’una classe urgent. Si arriben tasques d’alta prioritat
+de forma sostinguda, les de prioritat inferior poden quedar ajornades
+indefinidament. Aquest fenomen s’anomena \emph{inanició}. En una càrrega
+finita que es processa fins a exhaurir la cua, l’efecte que es pot
+observar és l’acumulació d’espera abans que les tasques ajornades acabin.
+En les cues operatives, el risc d’inanició depèn de com s’apliquen les
+prioritats \parencite{rabbitmqPriority}.
+
+Wierman i Harchol-Balter mostren que l’equitat d’algunes polítiques pot
+dependre del nivell de càrrega i de la distribució de les durades de
+servei \parencite{wierman2003unfairness}. La revisió de Wierman
+\parencite{wierman2011fairness} sistematitza criteris que complementen
+les mètriques globals de rendiment. Aquests treballs se centren en
+cues amb un sol servidor. Per al TFM, aporten una raó per examinar les
+esperes de cada grup de prioritat i descriure les condicions de la càrrega
+amb què s’han obtingut.
+
+\subsubsection{Prioritat amb envelliment}
+
+L’envelliment modifica la prioritat efectiva, que és el valor que s’aplica
+quan cal decidir quina tasca s’executa. El temps acumulat a la cua pot fer
+que una tasca amb prioritat inicial baixa passi per davant d’una tasca
+més recent. L’efecte depèn de la velocitat amb què augmenta la prioritat
+i del límit que pot assolir.
+
+Becker i Schüle \parencite{becker2020aging} estudien un mecanisme adaptatiu
+d’envelliment combinat amb sis algorismes de planificació en una arquitectura
+heterogènia, és a dir, amb recursos de processament de característiques
+diferents. En part dels experiments es redueix el \emph{makespan}, la durada
+fins que s’acaba l’última tasca, a canvi d’augmentar l’espera d’algunes
+tasques més prioritàries. Aquests resultats corresponen al seu entorn.
+El criteri que es trasllada al TFM és mesurar el compromís entre classes
+quan l’espera influeix en la tria.
+
+La taula~\ref{tab:estat-art-politiques} resumeix les regles i els efectes
+que orienten l’avaluació.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Criteris de selecció i efectes que cal contrastar}
+  \label{tab:estat-art-politiques}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.8cm}
+      >{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Política & Criteri & Efecte a estudiar & Risc principal \\
+    \midrule
+    FIFO & Ordre d’arribada & Línia base fàcil d’interpretar & Una tasca urgent pot quedar darrere d’altres de pendents \\
+    Prioritat estricta & Prioritat inicial i ordre d’arribada en cas d’empat & Atenció preferent de les tasques urgents & Esperes extremes en les prioritats baixes \\
+    Prioritat amb envelliment & Prioritat inicial i espera acumulada & Reducció d’esperes extremes & Sensibilitat a l’interval i més espera per a algunes prioritats altes \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Criteris i mètriques d’avaluació}
+
+Per a cada tasca \(i\), es distingeixen l’arribada \(a_i\), l’inici del
+servei \(s_i\) i la finalització \(c_i\). L’espera és \(s_i-a_i\) i el
+temps total al sistema és \(c_i-a_i\). La durada del servei és
+\(c_i-s_i\) en el model sense interrupció. Amb aquesta separació es pot
+saber quina part del temps correspon a la cua i quina a l’execució.
+
+La mitjana resumeix el comportament del conjunt i és sensible a les
+esperes extremes. La mediana dona el valor central. El percentil 95
+(\(P_{95}\)) indica un valor que iguala o supera aproximadament el
+95\,\% de les observacions, segons el mètode de càlcul. El màxim mostra
+l’espera més llarga. En casos molt petits, el percentil pot coincidir amb
+el màxim i s’ha d’interpretar com una dada descriptiva. El recompte de
+tasques que superen un llindar és una altra mesura útil quan hi ha un
+límit d’espera definit. Al prototip, els resums per prioritat inicial
+permeten examinar si els canvis en les mètriques globals es reparteixen
+de manera desigual \parencite{wierman2011fairness}.
+
+El ritme de processament (\emph{throughput}) expressa quantes tasques
+s’han completat per unitat de temps simulat. La utilització relaciona el
+temps en què els processos han estat ocupats amb el temps de servei
+disponible. Buzen vincula el ritme de processament, el temps de resposta
+i la utilització mitjançant lleis operacionals de rendiment
+\parencite{buzen1976laws}. Aquestes relacions ajuden a comprovar si els
+valors són coherents quan es calculen amb el mateix interval
+d’observació.
+
+La longitud de la cua al llarg del temps ajuda a localitzar pics i
+períodes de saturació. El \emph{makespan} ajuda a llegir una comparació
+de càrregues finites. En aquesta memòria, el tram simulat es mesura
+entre la primera arribada i l’última finalització. Dues polítiques
+poden donar el mateix tram i, alhora, distribuir l’espera de manera
+molt diferent. Per això, l’avaluació combina les mesures globals, els
+resums d’espera per prioritat i la lectura de la traça quan cal
+explicar una decisió concreta.
+
+\subsection{Simulació i reproduïbilitat}
+
+La simulació per esdeveniments discrets representa el canvi d’estat en
+instants concrets. El rellotge virtual pot passar directament d’un
+esdeveniment al següent, sense recórrer tots els instants intermedis
+\parencite{banks2010des,simpyTime}. Quan dos esdeveniments comparteixen
+instant, el model ha de fixar-ne l’ordre. Per exemple, si un procés
+acaba just quan arriba una tasca nova, aquest ordre determina si la
+nova tasca pot participar en el despatx d’aquell instant. El capítol
+d’implementació explica la regla adoptada i els desempats.
+
+Per estudiar l’efecte de la política, cada execució ha de rebre
+les mateixes arribades, durades, prioritats i recursos que les altres
+execucions de la comparació. Law descriu tècniques per comparar
+configuracions sota condicions experimentals equivalents
+\parencite{law2015simulation}. En una càrrega generada, cal conservar
+els paràmetres i la llavor per tornar a produir les mateixes tasques.
+Si es vol estudiar la variabilitat de la càrrega, convé generar
+escenaris amb llavors diferents i tornar a aplicar totes les polítiques
+a cadascuna de les entrades. Repetir una mateixa llavor comprova la
+reproduïbilitat, mentre que variar-la permet examinar la consistència
+del resultat amb altres càrregues.
+
+GridSim, CloudSim i SimGrid són eines acadèmiques per simular recursos,
+serveis o aplicacions en entorns de computació distribuïda
+\parencite{buyya2002gridsim,calheiros2011cloudsim,legrand2003simgrid}.
+Il·lustren com es poden comparar polítiques sense desplegar la
+infraestructura estudiada. QueueScope aplica aquest principi a un model
+acotat de tasques en segon pla, amb capacitat de servei i un conjunt
+concret de regles de selecció.
+
+Sargent distingeix la verificació, que comprova si el programa
+implementa el model correctament, de la validació, que examina si el
+model és adequat per al seu propòsit \parencite{sargent2007verification}.
+Un cas de resultat calculable permet verificar qui ha començat a cada
+instant i quant ha esperat. També serveix per comprovar invariants, és
+a dir, condicions que s’han de complir sempre. Per exemple, cada tasca
+ha de començar després d’arribar o en el mateix instant, i un procés
+només pot executar-ne una alhora. L’adequació del model es valora en
+funció de les decisions de planificació que es volen estudiar.
+
+Les directrius STRESS agrupen la informació que cal documentar en un
+estudi de simulació, des dels objectius i les dades d’entrada fins a la
+lògica, la implementació i el procediment experimental
+\parencite{monks2019stress}. En aquest TFM, l’escenari, la configuració
+de la política, la versió del motor i les mètriques permeten identificar
+cada execució. La llavor és rellevant en els escenaris generats. Els
+capítols de disseny i d’avaluació concreten quina informació es desa
+i com es comproven els casos.
+
+\subsection{Solucions i eines existents}
+
+Les eines revisades cobreixen tres necessitats relacionades. Les cues
+operatives gestionen treball real. Les biblioteques i les aplicacions
+de simulació representen sistemes amb un rellotge propi. Les plataformes
+d’automatització organitzen fluxos de treball, és a dir, seqüències
+d’operacions que s’executen segons unes regles.
+
+BullMQ disposa d’una configuració amb Redis, un sistema d’emmagatzematge
+de dades en memòria que permet coordinar les tasques i els processos de
+treball. Admet ordre d’arribada, LIFO (\emph{last in, first out}, que
+atén primer l’última tasca que ha arribat) i prioritats
+\parencite{bullmqPrioritized}. RabbitMQ ofereix missatgeria entre
+aplicacions i admet prioritats amb un comportament que depèn del tipus
+de cua \parencite{rabbitmqPriority}. En tots dos casos, el flux
+documentat s’orienta al lliurament i al processament operatiu del
+treball. La comparació experimental sobre una mateixa càrrega s’hauria
+de construir com un mecanisme addicional.
+
+SimPy és una biblioteca de Python, un llenguatge de programació d’ús
+general. Proporciona un rellotge virtual i permet construir models amb
+processos, esdeveniments i recursos \parencite{simpyTime}. Al seu
+damunt cal definir les regles del model i construir les funcions de la
+plataforma, com ara la gestió d’escenaris i la consulta de comparacions.
+SimuQ, una aplicació educativa de David Caballero Flores, utilitza SimPy
+per estudiar sistemes amb punts de servei, com ara finestretes
+d’atenció \parencite{caballero2016simuq}. És un antecedent proper
+perquè combina la configuració d’un sistema de cues amb la simulació i
+la presentació dels resultats. El domini de QueueScope és el servei
+de tasques de backend i la comparació de polítiques des del navegador.
+
+n8n permet configurar fluxos de treball amb un editor visual. En el
+mode cua, Redis coordina les execucions que uns processos de treball
+independents recullen i executen \parencite{n8nQueueMode}. El node
+d’espera, un component del flux, en pot suspendre l’execució durant un
+interval de temps o fins que es produeixi una condició de represa
+\parencite{n8nWait}. Aquesta pausa forma part del temps de l’execució
+del flux. Per fer a n8n un experiment amb temps virtual i polítiques
+intercanviables, caldria integrar-hi la lògica que representa la cua i
+aplica les regles del model.
+
+La taula~\ref{tab:estat-art-eines} compara les eines més properes segons
+l’orientació, la capacitat que aporten i la distància respecte del
+flux d’experimentació del TFM.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comparació de les eines més properes a QueueScope}
+  \label{tab:estat-art-eines}
+  \begin{tabularx}{\textwidth}{@{}p{1.8cm}
+      >{\raggedright\arraybackslash}p{2.8cm}
+      >{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Eina & Orientació & Capacitat relacionada & Diferència amb QueueScope \\
+    \midrule
+    BullMQ & Cua de tasques & Processos de treball, FIFO i prioritats & Gestió operativa de tasques \\
+    RabbitMQ & Missatgeria & Lliurament a consumidors i suport de prioritats & Intermediació de missatges entre components \\
+    SimPy & Biblioteca de simulació & Esdeveniments, processos i recursos & Cal definir el model i construir l’aplicació web \\
+    SimuQ & Simulació educativa & Configuració i simulació de cues de servei & Orientació a punts de servei i dimensionament \\
+    n8n & Automatització web & Edició visual i execució de fluxos amb cua & El temps d’espera forma part del flux executat \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Síntesi i posicionament de QueueScope}
+
+Entre les alternatives revisades, les cues operatives cobreixen
+l’execució de tasques o el lliurament de missatges, i els simuladors
+aporten components per construir un experiment. QueueScope integra en
+un mateix recorregut web la definició d’una càrrega sintètica, la seva
+execució amb diverses polítiques, el desament de les comparacions i
+la consulta de les mètriques. La traça hi afegeix la possibilitat
+d’examinar les decisions que han produït els resultats.
+
+La revisió justifica tres decisions que es concreten en els requisits
+del capítol següent. Totes les polítiques han de rebre la mateixa
+càrrega. Cada comparació ha de conservar prou informació per ser
+reproduïble. Finalment, la presentació ha de permetre interpretar les
+esperes globals i per prioritat, i seguir decisions individuals quan
+siguin rellevants. Junts, aquests criteris defineixen què cal verificar
+al prototip i quines preguntes pot respondre l’avaluació.

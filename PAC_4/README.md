@@ -40,7 +40,7 @@ L’exemple de Pablo Fernández Fernández incorpora el marc teòric al cos del 
 | `06-solucions-existents.tex` | Revisió de cues operatives, automatització i simuladors. Comparació d’alternatives amb la taula de la PAC2 adaptada. |
 | `07-posicionament.tex` i `08-conclusions.tex` | Síntesi del buit identificat, aportació de QueueScope i transició als requisits. |
 
-Les cites del capítol 2 remetran a la bibliografia comuna de la memòria. Les entrades originals de la PAC2 ja s’han incorporat al fitxer de referències de la PAC4.
+Les cites del capítol 2 remeten a la bibliografia comuna de la memòria. El capítol conserva les dues taules de la PAC2, adaptades a les dimensions de la memòria, i ocupa sis pàgines en el PDF acumulat.
 
 ## Generació de la mostra
 
@@ -63,8 +63,8 @@ L’última ordre aplica les convencions de la mostra en Word, actualitza l’í
 | Fase o capítol | Estat | Branca | Evidència o PDF | Observacions de l’estudiant | Commit d’integració | Següent acció |
 |---|---|---|---|---|---|---|
 | Fase 0 | Aprovat | `main` | `out/mostra.pdf`, `out/mostra-pac4.docx` i E01, E02 i E06 | LaTeX com a font mestra. Autoritzat l’inici del capítol 1. Termini confirmat. | Pendent | Contrastar la plantilla i la guia de l’aula quan estiguin disponibles |
-| 1. Introducció, objectius i abast | En revisió | `main` | `out/main.pdf`, O1–O4 i E07 | | Pendent | Revisar el capítol amb l’estudiant |
-| 2. Marc conceptual i estat de l’art | Pendent | Pendent | Fonts de la PAC2 i correspondència de continguts | Integració al cos de la memòria | | Obrir després de revisar el capítol 1 |
+| 1. Introducció, objectius i abast | Integrat | `main` | `out/main.pdf`, O1–O4 i E07 | Autoritzat el pas al capítol següent | `f7ba9dd` | Reprendre els objectius al capítol 3 |
+| 2. Marc conceptual i estat de l’art | En revisió | `main` | `out/main.pdf`, `out/revisio-capitol-2.docx` i E08 | Integració al cos de la memòria | Pendent | Revisar amb l’estudiant |
 | 3. Requisits, metodologia i planificació | Pendent | Pendent | | | | Vincular objectius, requisits i proves |
 | 4. Disseny i arquitectura | Pendent | Pendent | E01 | | | Contrastar decisions i diagrames amb el codi |
 | 5. Implementació del motor i del flux de comparació | Pendent | Pendent | E02–E03 | | | Preparar el pseudocodi i el cas treballat |
