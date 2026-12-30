@@ -1,0 +1,192 @@
+\section{Introducció, objectius i abast}
+\label{sec:introduccio}
+
+\subsection{Context i problema}
+
+Quan una persona confirma una compra en una botiga en línia, espera que
+l’aplicació li indiqui si la comanda s’ha registrat. L’enviament del correu de
+confirmació, la generació de la factura o la preparació d’un informe de vendes
+poden continuar després d’haver respost. Aquestes operacions són tasques
+asíncrones perquè es processen en segon pla, amb independència de la resposta
+immediata que rep la persona usuària. El \emph{backend}, és a dir, la part de
+l’aplicació que executa la lògica i gestiona les dades, pot conservar les
+tasques pendents en una cua de treball. Els processos de treball
+(\emph{workers}) agafen tasques de la cua i les executen.
+
+Quan hi ha capacitat lliure, una tasca es pot atendre tan bon punt arriba.
+En canvi, si tots els processos estan ocupats, les tasques noves s’han
+d’esperar. Quan queda un procés lliure i hi ha més d’una candidata, la política
+de planificació determina quina es posa en execució. La capacitat i l’ordre
+de servei són dos factors diferents. Augmentar el nombre de processos pot
+alleugerir l’acumulació de tasques. Canviar la política modifica quines tasques
+s’atenen primer amb els recursos disponibles \cite{harchol2013performance}.
+
+En l’exemple de la botiga, un informe que ha arribat abans pot quedar per
+davant d’una confirmació de comanda. Si la regla respecta l’ordre d’arribada,
+la confirmació ha d’esperar el seu torn. Si la regla dona prioritat a les
+confirmacions, una de nova pot avançar l’informe mentre aquest encara és a la
+cua. Aquesta tria pot escurçar l’espera d’una tasca urgent i allargar la
+d’una altra. Si les confirmacions continuen arribant i són sempre preferents,
+convé examinar quant temps acumulen les tasques amb menys prioritat.
+
+El problema del treball consisteix a observar aquest repartiment de les
+esperes sota condicions conegudes. La pregunta és com canvien l’ordre de
+servei, els temps d’espera i l’ús de la capacitat quan es modifica la política
+i es mantenen les tasques i els recursos de l’escenari. La botiga fictícia
+dona un significat concret a les tasques. El mateix problema es planteja en
+altres aplicacions que processen feines en segon pla amb una capacitat
+limitada.
+
+\subsection{Justificació i plantejament}
+
+Per atribuir un canvi a la política, cal comparar execucions en què les
+tasques tinguin els mateixos instants d’arribada, durades i prioritats, i
+disposin del mateix nombre de processos. La simulació per esdeveniments
+discrets permet representar les arribades i les finalitzacions amb un
+rellotge virtual \cite{banks2010des}. Quan es produeix un d’aquests fets,
+l’estat de la cua o dels processos pot canviar. El rellotge avança entre
+instants rellevants i permet estudiar la càrrega sense esperar que
+transcorrin les durades en temps real.
+
+QueueScope és el prototip web desenvolupat per fer aquesta comparació. Des
+de la interfície es pot definir una càrrega fictícia, seleccionar diverses
+polítiques i consultar-ne els resultats. Cada comparació conserva una
+instantània, és a dir, una còpia de les tasques i dels recursos tal com eren
+en iniciar-la. Aquesta còpia permet identificar quines dades han rebut les
+polítiques, fins i tot si més endavant es preparen altres escenaris. Les
+directrius STRESS per documentar estudis de simulació emmarquen la necessitat
+de descriure el model, les entrades i el procediment amb prou detall per
+reproduir-los \cite{monks2019stress}.
+
+La plataforma presenta el nombre de tasques completades, el temps
+d’espera i la utilització dels processos, que expressa quina proporció de
+la capacitat disponible ha estat ocupada durant la simulació. També permet
+consultar l’espera per grups de prioritat inicial. Aquesta desagregació és
+important perquè una mitjana global pot ocultar l’espera llarga d’un grup
+petit. Quan interessa explicar una diferència concreta, la traça, que és
+el registre ordenat dels esdeveniments de l’execució, permet veure quines
+tasques hi havia disponibles i per què se’n va triar una.
+
+La plataforma s’adreça principalment a estudiants i professionals que vulguin
+examinar decisions de planificació. Per exemple, un equip de desenvolupament
+pot utilitzar un escenari petit per explorar què passa amb les tasques de
+prioritat baixa quan augmenta l’entrada de feina urgent. La interpretació és
+vàlida per a les condicions definides a l’escenari. Per traslladar una
+decisió a una aplicació real, caldria caracteritzar-ne la càrrega i
+comprovar si les hipòtesis del model en representen el comportament.
+
+\subsection{Objectius}
+\label{subsec:objectius}
+
+L’objectiu general és dissenyar, implementar i avaluar una plataforma web
+que permeti simular càrregues de tasques asíncrones i comparar, en condicions
+controlades i reproduïbles, com les polítiques de planificació afecten
+l’espera, les tasques completades i l’ús dels recursos.
+
+\begin{description}
+  \item[O1.] \textbf{Definir escenaris sintètics reproduïbles.} Representar
+  les arribades, les durades, els tipus, les prioritats i el nombre de
+  processos disponibles. Comprovar que una càrrega generada es pot obtenir
+  de nou amb els mateixos paràmetres i la mateixa llavor, que és el valor
+  inicial utilitzat per generar la seqüència pseudoaleatòria.
+
+  \item[O2.] \textbf{Desenvolupar un motor de simulació amb polítiques
+  intercanviables.} Executar sobre la mateixa entrada FIFO
+  (\emph{first in, first out}, o ordre d’arribada), prioritat estricta i
+  prioritat amb envelliment. La prioritat estricta afavoreix les tasques
+  amb més prioritat inicial. Amb envelliment, la prioritat que s’aplica en
+  el moment de la tria també depèn del temps d’espera. Verificar les
+  decisions amb casos senzills de resultat conegut.
+
+  \item[O3.] \textbf{Integrar el recorregut d’una comparació en una aplicació
+  web.} Permetre que, des del navegador, es prepari o s’obri un escenari,
+  se seleccionin les polítiques i se’n consultin els resultats. Comprovar
+  que la comparació conserva l’entrada, la configuració i els resultats i
+  que es poden tornar a consultar després de recarregar la pàgina.
+
+  \item[O4.] \textbf{Avaluar les polítiques amb experiments documentats.}
+  Aplicar-les a casos amb entrades comunes i examinar el nombre de tasques
+  completades, l’espera i l’ús de la capacitat. Relacionar els resultats
+  globals amb les esperes per prioritat i amb les decisions concretes de la
+  traça quan ajudin a explicar els valors observats.
+\end{description}
+
+\subsection{Abast del prototip}
+
+El model representa tasques individuals que es poden executar quan han
+arribat i hi ha un procés disponible. Cada procés assumeix una sola tasca
+alhora. L’execució és no preemptiva, de manera que una tasca que ja ha
+començat manté el procés assignat fins que acaba. L’arribada d’una tasca
+urgent afecta la tria següent, quan queda un procés lliure. Es treballa
+amb durades definides per a l’experiment i amb un nombre fix de processos
+dins de cada escenari.
+
+El generador cobreix els paràmetres necessaris per construir càrregues
+acotades. Es poden definir rangs d’arribada, de durada i de prioritat,
+seleccionar els tipus de tasca i fixar la capacitat disponible. La
+proposta inicial considerava les fallades i els reintents com a possibles
+ampliacions. El prototip se centra en el recorregut complet de preparació,
+execució, desament i consulta. Les fallades, els reintents, les
+dependències entre tasques i les integracions amb botigues reals queden
+fora del model lliurat.
+
+La simulació és un component intern de la plataforma. Les unitats del
+rellotge virtual, anomenades \emph{ticks}, serveixen per expressar les
+arribades, les durades i les esperes del model. El temps que triga el
+servidor a respondre a una comparació és una mesura diferent, que queda
+fora de l’avaluació de les polítiques. Les figures i les taules mostren
+què ha passat amb les entrades definides. L’avaluació examina en quines
+condicions es produeixen les diferències observades.
+
+\subsection{Comportament ètic i global}
+
+La càrrega sintètica permet treballar amb situacions concretes sense
+utilitzar dades de clients o comandes reals. La prioritat s’assigna a les
+tasques de l’escenari. Quan es comparen polítiques, mostrar les esperes
+per grup ajuda a identificar quines tasques assumeixen el cost d’atendre’n
+d’altres primer. Aquest resultat descriu una regla de servei aplicada a
+una càrrega definida. Una implantació real exigiria justificar també els
+criteris amb què s’assignen aquestes prioritats.
+
+La memòria examina l’accessibilitat de la presentació dels resultats i els
+límits de les afirmacions sobre ús de recursos. Les taules ofereixen una
+via de consulta complementària als gràfics, i la vista amb moviment
+reduït permet revisar les decisions sense dependre de l’animació. La
+utilització simulada expressa ocupació dins del model. Per valorar el
+consum energètic del prototip caldria fer mesures específiques sobre
+l’entorn on s’executa.
+
+\subsection{Motivació personal}
+
+Professionalment he treballat sobretot en el desenvolupament de servidor
+amb Java i Spring Boot, un entorn per construir aplicacions Java. En
+projectes amb integracions entre sistemes i processos en segon pla, m’ha
+interessat entendre què passa quan diverses operacions necessiten els
+mateixos recursos alhora. Aquest TFM m’ha donat l’oportunitat d’aïllar una
+decisió concreta, l’ordre en què s’atenen les tasques, i construir una
+manera de comprovar-ne els efectes amb exemples que es poden repetir.
+
+També he volgut aprofitar el treball per aprofundir en Node.js, que permet
+executar JavaScript al servidor, i TypeScript, un llenguatge que hi
+afegeix tipus estàtics per comprovar el codi abans d’executar-lo. He pogut
+traslladar-hi pràctiques conegudes, com separar responsabilitats i provar
+la lògica de manera aïllada. La part menys habitual en la meva feina ha
+estat decidir com presentar els resultats perquè es pugui entendre el
+motiu d’una tria des del navegador, sense haver de consultar els registres
+tècnics del servidor.
+
+\subsection{Organització de la memòria}
+
+El capítol 2 integra l’estat de l’art i relaciona els conceptes de cues,
+les polítiques i les mètriques amb les eines existents. El capítol 3
+recull els requisits, la metodologia i la planificació. Els capítols 4 i
+5 expliquen l’arquitectura i la implementació, des del rellotge virtual
+fins al desament de les comparacions. El capítol 6 descriu el recorregut
+per la interfície i el desplegament del prototip.
+
+El capítol 7 presenta les proves de correcció i els experiments amb les
+polítiques. El capítol 8 aborda el comportament ètic i global i les
+limitacions del model i del prototip. Finalment, el capítol 9 reprèn els
+objectius i n’examina el grau d’assoliment a partir de les evidències. Els
+annexos recullen el material necessari per posar en marxa l’aplicació i
+repetir les comprovacions amb més detall.

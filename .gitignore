@@ -34,6 +34,9 @@
 
 # Documentacion propia de cada proyecto LaTeX.
 !/PAC_*/README.md
+!/PAC_4/evidencies/registre.md
+!/PAC_4/bibliografia/*.csl
+!/PAC_4/exportacio/*.ps1
 
 # Plantilla de arranque del repositorio de implementacion de la PAC3.
 !/PAC_3/repository-template/AGENTS.md

@@ -1,0 +1,32 @@
+\section{Mesura del temps d’espera}
+
+Quan diverses tasques arriben mentre un procés de treball està ocupat, la regla de planificació determina quina s’atén primer. La simulació per esdeveniments discrets permet estudiar aquesta decisió amb un rellotge virtual que avança quan hi ha un canvi al sistema \cite{banks2010des}. El \emph{tick} és la unitat d’aquest rellotge.
+
+El temps d’espera $E$ és la diferència entre l’instant d’inici del servei $t_i$ i el d’arribada $t_a$.
+\[
+E = t_i - t_a
+\]
+
+La taula~\ref{tab:mostra-espera} recull el càlcul manual per a tres tasques i un sol procés de treball. S’aplica la política FIFO, que respecta l’ordre d’arribada. Les tasques B i C arriben al mateix instant i B s’atén primer perquè ocupa la primera posició de les dues a l’entrada. La figura~\ref{fig:mostra-espera} situa els períodes de servei al rellotge virtual.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Càlcul manual del temps d’espera en ticks.}
+  \label{tab:mostra-espera}
+  \begin{tabular}{lrrr}
+    \toprule
+    Tasca & Arribada & Inici del servei & Espera \\
+    \midrule
+    A & 0 & 0 & 0 \\
+    B & 1 & 4 & 3 \\
+    C & 1 & 6 & 5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/mostra-fifo.png}
+  \caption{Períodes de servei del cas manual en ordre FIFO.}
+  \label{fig:mostra-espera}
+\end{figure}

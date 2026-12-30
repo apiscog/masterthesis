@@ -1,0 +1,79 @@
+# PAC4 · Memòria de QueueScope
+
+Termini confirmat per l’estudiant **5 de gener de 2027 a les 23.59 h**.
+
+## Fase 0
+
+La memòria es redacta en català a [main.tex](main.tex) i als fitxers de `capitols/`. XeLaTeX i Biber generen el PDF de referència. El DOCX es genera a partir de la mateixa font amb Pandoc. Els canvis de contingut es fan al LaTeX i es propaguen als dos formats. `figures/` i `bibliografia/` contenen materials font. `out/` conté els fitxers generats. La presentació i el vídeo es prepararan a `defensa/`.
+
+La mostra utilitza paper A4, Arial d’11 punts, interlineat d’1,5 i marges de 2,6 cm al PDF. La portada i els estils són provisionals fins que es puguin contrastar amb la plantilla recomanada de l’aula. Les cites numèriques entre claudàtors i la bibliografia alfabètica mantenen el criteri seguit a la PAC2. La figura de la mostra representa els intervals del cas manual FIFO d’E02 del [registre d’evidències](evidencies/registre.md).
+
+La portada de la memòria pren com a referència la composició centrada de l’exemple de Pablo Fernández Fernández. El logotip prové de la capçalera de la UOC utilitzada a la PAC2. La portada fa constar el termini confirmat com a data de lliurament. Qualsevol avís de llicència es fixarà al tancament, quan se’n confirmi l’abast.
+
+## Índex proposat
+
+| Bloc | Pàgines previstes | Contingut |
+|---|---:|---|
+| Preliminars | 6 | Portada, fitxa si escau, resum català, abstract, paraules clau i índexs |
+| 1. Introducció, objectius i abast | 4 | Problema, exemple de la botiga fictícia, objectius verificables, abast i motivació |
+| 2. Marc conceptual i estat de l’art | 10 | Integració de la PAC2 validada al cos de la memòria, amb les cues, les polítiques, les mètriques, la reproduïbilitat, les alternatives i el posicionament de QueueScope |
+| 3. Requisits, metodologia i planificació | 6 | Requisits, criteris d’acceptació, cronologia i traçabilitat |
+| 4. Disseny i arquitectura | 9 | Responsabilitats, API, motor, persistència i recorregut d’una comparació |
+| 5. Implementació del motor i del flux de comparació | 11 | Rellotge virtual, ordre dels esdeveniments, invariants, polítiques, llavor i mètriques |
+| 6. Interfície, interpretació i desplegament | 7 | Recorregut web, interpretació de resultats, reproducció de la traça i desplegament |
+| 7. Verificació, avaluació i resultats | 10 | Proves de correcció, comparacions controlades i interpretació dels resultats |
+| 8. Comportament ètic i global i limitacions | 6 | Síntesi de les decisions i els límits sobre sostenibilitat, responsabilitat social, diversitat i accessibilitat |
+| 9. Conclusions i treball futur | 3 | Resposta a cada objectiu, valoració dels impactes i millores prioritzades |
+| Bibliografia i annexos | 9 | Referències, arrencada local, ús, paràmetres i proves ampliades |
+
+El pressupost és de **81 pàgines totals, amb 66 de cos**. La primera versió del capítol 1 ocupa quatre pàgines. El capítol 2 disposa de fins a deu pàgines per incorporar el contingut validat i adaptar-lo a la maquetació de la memòria. La competència de comportament ètic i global es presenta a la introducció, es vincularà a les decisions i proves dels capítols tècnics i es reprendrà a les conclusions. Cal contrastar aquesta distribució amb la guia oficial de l’aula.
+
+## Integració de la PAC2
+
+L’exemple de Pablo Fernández Fernández incorpora el marc teòric al cos del treball, entre els objectius i la metodologia (índex, pàgina 4 del PDF). Florian Merges situa els antecedents a la introducció, abans dels requisits i del disseny (índex, pàgina 7 del PDF). QueueScope segueix l’ordre introducció, estat de l’art, requisits i disseny, amb un capítol propi per al contingut validat de la PAC2.
+
+| Font de la PAC2 a `PAC_2/sections/` | Destinació al capítol 2 |
+|---|---|
+| `01-introduccio.tex` i `02-processament-asincron.tex` | Delimitació de la revisió, processament asíncron i cues de treball. La presentació del problema i els objectius són al capítol 1. |
+| `03-planificacio.tex` | Polítiques de planificació, criteris d’equitat i taula comparativa de polítiques. |
+| `04-metriques.tex` i `05-simulacio.tex` | Criteris d’avaluació, mètriques i condicions de reproduïbilitat. El detall del motor propi és al capítol 5. |
+| `06-solucions-existents.tex` | Revisió de cues operatives, automatització i simuladors. Comparació d’alternatives amb la taula de la PAC2 adaptada. |
+| `07-posicionament.tex` i `08-conclusions.tex` | Síntesi del buit identificat, aportació de QueueScope i transició als requisits. |
+
+Les cites del capítol 2 remetran a la bibliografia comuna de la memòria. Les entrades originals de la PAC2 ja s’han incorporat al fitxer de referències de la PAC4.
+
+## Generació de la mostra
+
+Executeu les ordres des de `PAC_4`. La prova de conversió fa servir Pandoc 3.15. El Pandoc portàtil es pot executar amb el seu camí complet si no és al `PATH`.
+
+```powershell
+latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=out mostra.tex
+pandoc mostra.tex -f latex -t docx+native_numbering --toc --number-sections --citeproc `
+  --bibliography=bibliografia/referencies.bib --csl=bibliografia/elsevier-vancouver.csl `
+  --metadata=lang:ca --metadata='toc-title:Índex' `
+  --metadata='reference-section-title:Bibliografia de la mostra' -o out/mostra-pac4.docx
+$maquetaWord = [scriptblock]::Create((Get-Content -Raw -Encoding utf8 -LiteralPath exportacio/maqueta-mostra.ps1))
+& $maquetaWord -Docx out/mostra-pac4.docx -PdfDeControl out/control-word-pac4.pdf
+```
+
+L’última ordre aplica les convencions de la mostra en Word, actualitza l’índex, comprova l’edició i exporta un PDF de control. El PDF per al lliurament es genera amb XeLaTeX. Tots dos PDF de la mostra ocupen tres pàgines A4. La prova addicional de conversió de la PAC2 conserva les dues taules de quatre columnes i les 16 entrades bibliogràfiques al DOCX. La maquetació de les taules amples, la numeració de cites múltiples i les figures amb peus llargs requereixen revisió amb el document acumulat.
+
+## Seguiment
+
+| Fase o capítol | Estat | Branca | Evidència o PDF | Observacions de l’estudiant | Commit d’integració | Següent acció |
+|---|---|---|---|---|---|---|
+| Fase 0 | Aprovat | `main` | `out/mostra.pdf`, `out/mostra-pac4.docx` i E01, E02 i E06 | LaTeX com a font mestra. Autoritzat l’inici del capítol 1. Termini confirmat. | Pendent | Contrastar la plantilla i la guia de l’aula quan estiguin disponibles |
+| 1. Introducció, objectius i abast | En revisió | `main` | `out/main.pdf`, O1–O4 i E07 | | Pendent | Revisar el capítol amb l’estudiant |
+| 2. Marc conceptual i estat de l’art | Pendent | Pendent | Fonts de la PAC2 i correspondència de continguts | Integració al cos de la memòria | | Obrir després de revisar el capítol 1 |
+| 3. Requisits, metodologia i planificació | Pendent | Pendent | | | | Vincular objectius, requisits i proves |
+| 4. Disseny i arquitectura | Pendent | Pendent | E01 | | | Contrastar decisions i diagrames amb el codi |
+| 5. Implementació del motor i del flux de comparació | Pendent | Pendent | E02–E03 | | | Preparar el pseudocodi i el cas treballat |
+| 6. Interfície, interpretació i desplegament | Pendent | Pendent | E05 | | | Obtenir captures de la versió avaluada |
+| 7. Verificació, avaluació i resultats | Pendent | Pendent | E02–E05 | | | Repetir els casos i comprovar PostgreSQL |
+| 8. Comportament ètic i global i limitacions | Pendent | Pendent | | | | Contrastar la guia oficial de l’aula |
+| 9. Conclusions i treball futur | Pendent | Pendent | | | | Respondre els objectius amb les evidències |
+| Memòria DOCX | Pendent | Pendent | | | | Actualitzar camps i revisar en Word |
+| Memòria PDF | Pendent | Pendent | | | | Compilar i comprovar el recompte final |
+| Presentació PPTX | Pendent | Pendent | | | | Preparar la defensa amb dades verificades |
+| Vídeo MP4 | Pendent | Pendent | | | | Revisar l’àudio i la durada |
+| ZIP de lliurament | Pendent | Pendent | | | | Validar els quatre fitxers empaquetats |

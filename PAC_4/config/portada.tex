@@ -1,0 +1,31 @@
+\makeatletter
+\renewcommand{\maketitle}{%
+  \newgeometry{top=1.4cm,bottom=2.6cm,left=2.6cm,right=2.6cm}%
+  \begin{titlepage}
+    \centering
+    \setstretch{1}
+    % Mostra el logotip i el nom de la UOC sense la resta de la capçalera.
+    \includegraphics[viewport=4 0 395 91.5,clip,width=6.1cm]{../PAC_2/assets/encabezado-uoc.png}\par
+
+    \vspace{2.35cm}
+    {\fontsize{24}{28}\selectfont\bfseries\@title\par}
+
+    \vspace{0.65cm}
+    Memòria del Treball Final de Màster\par
+    \vspace{0.15cm}
+    \textbf{Màster Universitari en Enginyeria Informàtica}\par
+    \vspace{0.15cm}
+    Desenvolupament d’aplicacions web\par
+
+    \vspace{1.4cm}
+    {\large\bfseries Autor: \@author\par}
+
+    \vspace{0.9cm}
+    Professor col·laborador: Raul Ruiz Barea\par
+
+    \vspace{0.75cm}
+    \@date\par
+  \end{titlepage}
+  \restoregeometry
+}
+\makeatother
