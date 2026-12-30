@@ -58,14 +58,16 @@ $maquetaWord = [scriptblock]::Create((Get-Content -Raw -Encoding utf8 -LiteralPa
 
 L’última ordre aplica les convencions de la mostra en Word, actualitza l’índex, comprova l’edició i exporta un PDF de control. El PDF per al lliurament es genera amb XeLaTeX. Tots dos PDF de la mostra ocupen tres pàgines A4. La prova addicional de conversió de la PAC2 conserva les dues taules de quatre columnes i les 16 entrades bibliogràfiques al DOCX. La maquetació de les taules amples, la numeració de cites múltiples i les figures amb peus llargs requereixen revisió amb el document acumulat.
 
+La figura de les fites del capítol 3 es pot regenerar des de `PAC_4` amb `python figures/planificacio-pac3.py` i Pillow. El registre E09 indica els commits de producte que sustenten les dates.
+
 ## Seguiment
 
 | Fase o capítol | Estat | Branca | Evidència o PDF | Observacions de l’estudiant | Commit d’integració | Següent acció |
 |---|---|---|---|---|---|---|
 | Fase 0 | Aprovat | `main` | `out/mostra.pdf`, `out/mostra-pac4.docx` i E01, E02 i E06 | LaTeX com a font mestra. Autoritzat l’inici del capítol 1. Termini confirmat. | Pendent | Contrastar la plantilla i la guia de l’aula quan estiguin disponibles |
 | 1. Introducció, objectius i abast | Integrat | `main` | `out/main.pdf`, O1–O4 i E07 | Autoritzat el pas al capítol següent | `f7ba9dd` | Reprendre els objectius al capítol 3 |
-| 2. Marc conceptual i estat de l’art | En revisió | `main` | `out/main.pdf`, `out/revisio-capitol-2.docx` i E08 | Integració al cos de la memòria | Pendent | Revisar amb l’estudiant |
-| 3. Requisits, metodologia i planificació | Pendent | Pendent | | | | Vincular objectius, requisits i proves |
+| 2. Marc conceptual i estat de l’art | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-2.docx` i E08 | Autoritzat el pas al capítol següent | `aecee48` | Reprendre els criteris al capítol 7 |
+| 3. Requisits, metodologia i planificació | En revisió | `main` | `out/main.pdf`, `out/revisio-capitol-3.docx`, E09 i E10 | | Pendent | Revisar els requisits, les fites i la traçabilitat amb l’estudiant |
 | 4. Disseny i arquitectura | Pendent | Pendent | E01 | | | Contrastar decisions i diagrames amb el codi |
 | 5. Implementació del motor i del flux de comparació | Pendent | Pendent | E02–E03 | | | Preparar el pseudocodi i el cas treballat |
 | 6. Interfície, interpretació i desplegament | Pendent | Pendent | E05 | | | Obtenir captures de la versió avaluada |

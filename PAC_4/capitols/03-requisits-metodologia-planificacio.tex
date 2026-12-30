@@ -1,0 +1,259 @@
+\section{Requisits, metodologia i planificació}
+\label{sec:requisits-metodologia}
+
+\subsection{Necessitats i flux mínim}
+
+Els objectius O1–O4, definits a l’apartat~\ref{subsec:objectius}, es
+concreten en un recorregut d’ús. Una persona prepara una càrrega
+sintètica o recupera un escenari desat, tria les polítiques i inicia
+la comparació. Després pot consultar les mètriques i tornar a obrir
+els resultats. Aquest recorregut determina la prioritat dels requisits.
+Una comparació només és útil si es pot identificar quina càrrega s’ha
+executat, quines polítiques s’hi han aplicat i com s’han obtingut els
+valors que es mostren.
+
+El públic previst inclou estudiants que necessiten entendre per què
+canvia una decisió i professionals que volen provar una regla amb una
+càrrega coneguda. Per a tots dos perfils, el flux es completa des del
+navegador. Aquest es comunica amb el servidor a través de l’API,
+la interfície que defineix quines operacions es poden demanar i com
+s’intercanvien les dades. Els exemples petits permeten seguir el recorregut d’una
+tasca i comprovar els càlculs a mà. Els escenaris generats permeten
+variar la càrrega i la capacitat disponible de manera controlada.
+
+El mínim de la proposta era comparar dues polítiques. El prototip
+incorpora FIFO, prioritat estricta i prioritat amb envelliment. Per
+obrir una comparació se’n trien dues o tres. S’hi conserva la mateixa
+instantània d’entrada per a totes les execucions. La comparació de les
+mètriques agregades forma part del flux mínim. La consulta de la traça
+amplia aquest flux quan interessa explicar una decisió concreta.
+
+\subsection{Requisits funcionals}
+\label{subsec:requisits-funcionals}
+
+Els requisits de la taula~\ref{tab:requisits-funcionals} descriuen
+funcions que es poden comprovar amb un comportament observable. La
+configuració de l’escenari estableix les dades d’entrada. La tria de
+polítiques i, quan escau, l’interval d’envelliment defineixen les
+alternatives de l’experiment. Aquesta separació permet atribuir una
+diferència de resultats a allò que s’ha variat entre execucions.
+
+El generador permet ajustar el nombre i el tipus de tasques, els
+rangs d’arribada, de durada i de prioritat, el nombre de processos i
+la llavor. La previsualització permet comprovar l’entrada abans de
+desar-la. En escenaris ja desats, la càrrega i els paràmetres es
+poden consultar abans de decidir quines polítiques s’hi aplicaran.
+El despatx és el moment en què la política assigna una tasca pendent
+a un procés disponible. L’explicació de la tria es basa en les
+candidates que hi havia en aquell instant.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Requisits funcionals i criteris d’acceptació}
+  \label{tab:requisits-funcionals}
+  \begin{tabularx}{\textwidth}{@{}l
+      >{\raggedright\arraybackslash}p{4.35cm}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    ID & Requisit & Criteri d’acceptació \\
+    \midrule
+    RF1 & Preparar o recuperar un escenari sintètic &
+    El formulari previsualitza la càrrega generada amb els paràmetres introduïts. Es pot desar i recuperar la mateixa llista de tasques i la capacitat assignada. \\
+    \addlinespace
+    RF2 & Simular les tasques amb temps virtual &
+    En el cas FIFO de referència, els instants d’inici i de finalització i les esperes coincideixen amb el càlcul manual. \\
+    \addlinespace
+    RF3 & Comparar polítiques amb una entrada comuna &
+    Es poden executar dues o tres polítiques diferents en una mateixa comparació. Totes reben la mateixa instantània i la mateixa capacitat. \\
+    \addlinespace
+    RF4 & Conservar i recuperar una comparació &
+    En reobrir la comparació es recuperen l’entrada, les polítiques, els resultats i les mètriques desades. La consulta es resol sense repetir la simulació. \\
+    \addlinespace
+    RF5 & Consultar les mètriques des del navegador &
+    Cada política mostra les esperes, les tasques completades, el ritme de processament i la utilització. Els resultats per prioritat fan servir la prioritat inicial. \\
+    \addlinespace
+    RF6 & Explicar els despatxos amb la traça &
+    En una comparació amb traça, es pot avançar fins a un despatx i veure la tasca triada, les candidates i el motiu registrat per la política. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\FloatBarrier
+
+\subsection{Requisits de qualitat i criteris de verificació}
+\label{subsec:requisits-qualitat}
+
+Els requisits de qualitat concreten les propietats que s’han de
+mantenir al llarg del recorregut. La taula~\ref{tab:requisits-qualitat}
+indica com es comprovaran. Els criteris d’interpretació i d’accés a
+la informació tenen un abast concret. Per exemple, l’ordre dels
+esdeveniments i el motiu de la tria s’han de poder consultar sense
+haver de seguir el desplaçament dels elements animats.
+
+La reproduïbilitat de RQ1 és una propietat dels resultats
+de simulació. Si es crea una comparació nova, els identificadors
+assignats per l’aplicació i l’hora de creació poden canviar encara
+que l’entrada i els resultats coincideixin. Per a RQ2, els contractes
+estableixen màxims de 1.000 tasques i 64 processos de treball.
+Són límits d’entrada del prototip. El criteri de RQ4 correspon a
+l’entorn local. La publicació del mateix recorregut en un entorn
+accessible des d’Internet requereix una comprovació separada de
+la versió desplegada.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Requisits de qualitat i criteris de verificació}
+  \label{tab:requisits-qualitat}
+  \begin{tabularx}{\textwidth}{@{}l
+      >{\raggedright\arraybackslash}p{4.35cm}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    ID & Requisit & Criteri de verificació \\
+    \midrule
+    RQ1 & Reproduïbilitat de la càrrega i de l’execució &
+    La mateixa llavor i els mateixos paràmetres generen la mateixa càrrega ordenada. Amb una mateixa versió del motor i configuració, es repeteixen els resultats de simulació. \\
+    \addlinespace
+    RQ2 & Correcció temporal i validació de les entrades &
+    Les proves cobreixen arribades simultànies, durada zero i diversos processos. Es rebutgen entrades fora dels límits i comparacions amb polítiques repetides. \\
+    \addlinespace
+    RQ3 & Interpretació de les dades i accés als resultats &
+    Les taules indiquen les unitats de les mètriques. Amb moviment reduït, es pot avançar manualment per la traça i consultar els estats textuals. \\
+    \addlinespace
+    RQ4 & Execució local reproduïble &
+    A partir d’una còpia neta, es poden seguir les instruccions d’arrencada, crear una comparació amb PostgreSQL local i recuperar-la després de reiniciar l’API. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\FloatBarrier
+
+\subsection{Metodologia de desenvolupament i avaluació}
+\label{subsec:metodologia}
+
+El desenvolupament es va ordenar en blocs amb un resultat observable.
+Primer es van definir el model de domini i els contractes, és a dir,
+les estructures de dades i les regles que han de complir quan passen
+d’un component a un altre. A continuació es va implementar un primer
+cas FIFO amb un resultat conegut. Aquesta base va permetre afegir
+polítiques, generació d’escenaris i mètriques sense haver de
+completar abans el formulari web o la base de dades.
+
+La integració va avançar des del motor fins al recorregut complet.
+Les proves unitàries comproven regles aïllades, com el desempat
+o el càlcul de les esperes. Les proves de l’API exerciten les
+operacions amb què el navegador demana una comparació i en consulta
+el resultat. La prova automatitzada de comparacions fa servir
+un doble de persistència, que substitueix la base de dades en
+aquella execució. La comprovació de conservació de les dades es
+va fer també amb PostgreSQL local, el gestor de base de dades del
+prototip. El seguiment documenta la recuperació de comparacions
+després de reiniciar l’API i després de recarregar la vista web en
+una fase posterior. La referència per repetir aquestes proves
+és la versió del codi identificada pel commit \texttt{b8e4e65}.
+
+El repositori inclou un procés d’integració contínua. Amb cada
+sol·licitud d’incorporació de canvis i cada actualització de la
+branca principal, la configuració de GitHub Actions preveu una
+execució automàtica de les comprovacions de format, de codi i
+de tipus, les proves i la compilació. El quadern tècnic recull
+comprovacions locals en diferents punts del desenvolupament.
+La configuració del procés permet identificar quines comprovacions
+s’han previst. Els resultats observats s’han d’atribuir a les
+execucions i a l’entorn de què es disposa d’evidència.
+
+L’avaluació de les polítiques segueix un procediment propi. Es fixa
+l’escenari, s’apliquen les alternatives sobre les mateixes tasques
+i es documenten la configuració, les mètriques i la decisió que
+explica una diferència quan la traça ho permet. Els casos manuals
+serveixen per verificar la correcció abans d’interpretar
+comparacions. En els escenaris generats, la llavor es conserva
+amb els altres paràmetres. Aquesta documentació segueix el criteri
+de transparència de les directrius STRESS \parencite{monks2019stress}.
+El capítol 7 recull els casos, les verificacions i el resultat
+obtingut en cadascun.
+
+\subsection{Planificació real i ajustos d’abast}
+\label{subsec:planificacio}
+
+La figura~\ref{fig:planificacio-pac3} reconstrueix les fites
+d’integració de la PAC3 a partir del registre de canvis de la
+branca principal del producte i del quadern tècnic. Les dates
+indiquen quan els blocs van entrar al repositori compartit.
+Els segments uneixen la primera i l’última fita del mateix bloc.
+La figura situa dependències i canvis de prioritat durant el
+desenvolupament.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/planificacio-pac3.png}
+  \caption{Fites d’integració del prototip QueueScope, de novembre a desembre de 2026. Elaboració pròpia a partir de l’historial Git del producte.}
+  \label{fig:planificacio-pac3}
+\end{figure}
+\FloatBarrier
+
+El 12 de novembre es van integrar la base del repositori i els
+contractes de domini. El 18 de novembre s’hi van incorporar el
+motor FIFO, les polítiques addicionals i el generador amb les
+mètriques. La persistència i la interfície funcional es van
+integrar els dies 23 i 24 de novembre, respectivament. En aquest
+punt, el seguiment ja documenta el recorregut des de la creació
+d’un escenari fins a la reobertura d’una comparació amb els
+resultats desats.
+
+Amb el flux bàsic disponible, es van afegir gràfics, la reproducció
+de les decisions i un exemple guiat. El 2 de desembre es va
+integrar també la configuració del desplegament i es va preparar
+la primera connexió pública. Fins al 6 de desembre es van
+reorganitzar els resultats i el codi de la interfície. Els dies 29
+i 30 de desembre es van integrar el dossier tècnic i els darrers
+ajustos de la reproducció de la traça. La preparació i la primera
+connexió pública consten al seguiment. La repetició del flux
+públic amb la versió de referència es manté com a comprovació
+pendent.
+
+El generador es va limitar a rangs configurables i a una llavor.
+Això va permetre cobrir diferents condicions de càrrega amb un
+formulari acotat. Les fallades, els reintents i les importacions
+externes previstes com a ampliacions van quedar fora del
+prototip. En la visualització es va prioritzar la taula
+comparativa amb un nombre reduït de gràfics. La reproducció de la
+traça es va incorporar després d’aquest nucli per mostrar quina
+tasca havia triat la política i quines alternatives tenia
+disponibles en aquell instant.
+
+\Needspace{0.48\textheight}
+\subsection{Traçabilitat dels objectius}
+\label{subsec:tracabilitat}
+
+La taula~\ref{tab:tracabilitat-objectius} vincula els objectius del
+capítol 1 amb els requisits dels apartats
+\ref{subsec:requisits-funcionals} i \ref{subsec:requisits-qualitat}.
+Les evidències prèvies orienten les comprovacions del capítol 7.
+Els casos manuals i les proves automatitzades cobreixen decisions
+del motor. La persistència i la interpretació dels resultats
+requereixen proves del recorregut a la plataforma. Les conclusions
+recuperaran aquesta correspondència per valorar cada objectiu.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Correspondència entre objectius, requisits i evidències}
+  \label{tab:tracabilitat-objectius}
+  \begin{tabularx}{\textwidth}{@{}l
+      >{\raggedright\arraybackslash}p{2.8cm}
+      >{\raggedright\arraybackslash}p{2.2cm}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Objectiu & Requisits & Capítols & Evidència prevista o disponible \\
+    \midrule
+    O1 & RF1, RQ1 i RQ2 & 5 i 7 &
+    Proves de generació amb llavor i validació dels rangs. Repetició d’una càrrega sintètica. \\
+    \addlinespace
+    O2 & RF2, RF3, RQ1 i RQ2 & 5 i 7 &
+    Cas manual FIFO i proves de polítiques, transicions i comparació amb una entrada comuna. \\
+    \addlinespace
+    O3 & RF3–RF6, RQ3 i RQ4 & 4, 6 i 7 &
+    Consulta de la comparació desada, recorregut web amb PostgreSQL local i comprovació amb moviment reduït. \\
+    \addlinespace
+    O4 & RF3, RF5, RF6 i RQ1 & 7 &
+    Entrades i resultats dels casos de comparació i envelliment, amb mètriques globals i per prioritat. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
