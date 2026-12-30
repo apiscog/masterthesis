@@ -5,6 +5,7 @@
 
 # Archivos basicos del repositorio.
 !/.gitignore
+!/AGENTS.md
 !/README.md
 !/Guia_decisions_disseny_implementacio.md
 
