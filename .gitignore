@@ -35,6 +35,10 @@
 # Documentacion propia de cada proyecto LaTeX.
 !/PAC_*/README.md
 
+# Plantilla de arranque del repositorio de implementacion de la PAC3.
+!/PAC_3/repository-template/AGENTS.md
+!/PAC_3/repository-template/IMPLEMENTATION_WORKFLOW.md
+
 # Nunca versionar directorios ni artefactos generados por la compilacion.
 **/build/
 **/out/
