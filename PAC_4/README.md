@@ -72,7 +72,7 @@ Els quatre esquemes del capítol 4 es poden regenerar des de `PAC_4` amb `python
 | 3. Requisits, metodologia i planificació | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-3.docx`, E09 i E10 | Revisada la cronologia i autoritzat el capítol següent | `aebb988`, `3bf17bf` | Reprendre els requisits a l’avaluació |
 | 4. Disseny i arquitectura | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-4.docx`, E11 i E12 | Revisada la redacció catalana i autoritzat el capítol següent | `54753d1` | Reprendre les fronteres a la verificació |
 | 5. Implementació del motor i del flux de comparació | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-5.docx`, E13–E15 | Afegit un exemple i emmarcat el pseudocodi | `fa8c6d3` | Reprendre les decisions del motor a l’avaluació |
-| 6. Interfície, interpretació i desplegament | En revisió | `main` | `out/main.pdf`, `out/revisio-capitol-6.docx`, E05, E12 i E16 | | Pendent | Revisar el recorregut i les captures |
+| 6. Interfície, interpretació i desplegament | En revisió | `main` | `out/main.pdf`, `out/revisio-capitol-6.docx`, E05, E12 i E16 | Aclarit com es van obtenir les captures i què es va comprovar en cada entorn | `be50f2f` (versió inicial) | Revisar els aclariments |
 | 7. Verificació, avaluació i resultats | Pendent | Pendent | E02–E05 | | | Repetir els casos i comprovar PostgreSQL |
 | 8. Comportament ètic i global i limitacions | Pendent | Pendent | | | | Contrastar la guia oficial de l’aula |
 | 9. Conclusions i treball futur | Pendent | Pendent | | | | Respondre els objectius amb les evidències |

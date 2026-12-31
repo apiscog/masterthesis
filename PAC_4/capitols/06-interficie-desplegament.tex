@@ -100,12 +100,12 @@ cas que s’està consultant.
 \FloatBarrier
 
 El bloc d’anàlisi també mostra l’espera per prioritat inicial i
-el nombre de tasques de cada grup. Això permet comprovar qui
-ha esperat més quan canvia la regla. La capçalera destaca els
-valors extrems del percentil 95 si es poden comparar i indica
-quan coincideixen. Els noms de les polítiques, les unitats i
-les taules donen una referència de lectura complementària als
-colors.
+el nombre de tasques de cada grup. Això permet veure quins
+grups esperen més quan canvia la regla. Si hi ha prou valors
+definits per comparar, la capçalera assenyala els percentils 95
+més baix i més alt i indica si coincideixen. Els noms de les
+polítiques, les unitats i les taules permeten interpretar les
+dades sense dependre del color.
 \FloatBarrier
 
 \subsection{Seguiment d’una decisió i línia temporal}
@@ -119,7 +119,8 @@ vista al començament de l’execució seleccionada i actualitza
 conjuntament la maqueta i la línia temporal.
 
 La figura~\ref{fig:interficie-traca} mostra el sisè esdeveniment
-de l’execució FIFO del cas del capítol 5. Al tick 4, la
+de l’execució FIFO del cas de tres tasques de
+l’apartat~\ref{subsec:implementacio-exemple}. Al tick 4, la
 plataforma indica que \texttt{task-b} s’ha assignat a
 \texttt{worker-1} i mostra les dues candidates. La tria s’explica
 per l’ordre d’entrada perquè les candidates tenen el mateix
@@ -171,37 +172,31 @@ mètriques i els resultats individuals que es van desar.
 
 \Needspace{0.45\textheight}
 \subsection{Comprovació de la interfície i estat del desplegament}
+\label{subsec:comprovacio-interficie-desplegament}
 
-Les captures d’aquest capítol corresponen a la interfície
-compilada a partir del codi de la referència \texttt{b8e4e65}.
-Per obtenir-les, es va executar la web en un navegador
-d’escriptori amb un servei local de prova que responia amb
-el motor de simulació i conservava els resultats en memòria.
-Es va previsualitzar i desar una càrrega generada. En un
-segon escenari, el del cas del capítol 5, es va crear la
-comparació, es va seguir la traça fins al despatx de
-\texttt{task-b} i es va reobrir la pàgina del resultat.
-Aquesta comprovació documenta el comportament de la
-interfície en un entorn controlat.
+Per obtenir les captures, es va engegar la web en un ordinador de
+desenvolupament i es va obrir en un navegador d’escriptori. En
+aquell mateix ordinador, un servei de prova executava el motor
+amb dades sintètiques i mantenia els resultats en memòria durant
+la sessió. Primer es va previsualitzar i desar una càrrega
+generada. Després, amb el cas de tres tasques de
+l’apartat~\ref{subsec:implementacio-exemple}, es va executar una comparació,
+es va seguir la traça fins al despatx de \texttt{task-b} i es va
+tornar a obrir la pàgina del resultat.
 
-L’entorn local complet arrenca PostgreSQL amb Docker
-Compose i executa l’API i la web com a processos separats.
-L’API es connecta a la base de dades local. El navegador
-envia les peticions a l’adreça de l’API que s’ha configurat
-per a l’aplicació web. El repositori
-descriu l’ordre de preparació de l’entorn, que inclou la
-instal·lació de les dependències, la compilació dels paquets
-compartits i l’aplicació de les migracions abans d’iniciar
-l’API.
+Perquè les comparacions es conservin després d’aturar la
+plataforma, cal engegar l’entorn local complet. Docker Compose
+inicia PostgreSQL i l’API llegeix i desa les dades en aquesta
+base. La web i l’API s’executen en processos separats. Les
+instruccions d’arrencada del repositori detallen com instal·lar
+les dependències, compilar els paquets compartits i aplicar
+les migracions abans d’engegar l’API.
 
-La configuració pública distribueix la web a Vercel, l’API a
-Render i la base de dades a Neon, segons la
-figura~\ref{fig:arquitectura-desplegament}. El seguiment
-anterior documenta que la web va carregar el
-llistat d’escenaris a través de l’API pública. També consta
-la correcció de la configuració de l’origen des del qual es
-permeten les peticions. Queda pendent identificar el commit
-que hi ha desplegat i tornar a fer el recorregut complet en
-aquest entorn, des de la creació fins a la reobertura d’una
-comparació. El capítol 7 recull les verificacions d’execució
-i l’avaluació de les polítiques.
+En una primera comprovació del desplegament públic, la web de
+Vercel va carregar el llistat d’escenaris a través de l’API de
+Render. Perquè la web es pogués comunicar amb l’API, es va
+configurar el servidor perquè acceptés peticions del domini
+públic de la web. Queda pendent confirmar quina versió s’ha
+publicat i comprovar que s’hi pot crear i tornar a obrir una
+comparació. El capítol 7 recull les verificacions d’execució i
+l’avaluació de les polítiques.

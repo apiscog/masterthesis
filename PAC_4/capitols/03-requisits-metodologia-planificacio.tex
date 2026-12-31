@@ -144,10 +144,10 @@ el resultat. La prova automatitzada de comparacions fa servir
 un doble de persistència, que substitueix la base de dades en
 aquella execució. També es va comprovar que les dades es conservaven
 amb PostgreSQL local, el gestor de base de dades del
-prototip. El seguiment documenta la recuperació de comparacions
-després de reiniciar l’API i, en una fase posterior, després de
-recarregar la pàgina. La referència per repetir aquestes proves
-és la versió del codi identificada pel commit \texttt{b8e4e65}.
+prototip. En aquestes comprovacions es van poder recuperar les
+comparacions després de reiniciar l’API i, més endavant, també
+després de recarregar la pàgina des del navegador. El capítol 7
+recull les comprovacions fetes per a l’avaluació de la plataforma.
 
 El repositori inclou un procés d’integració contínua. Amb cada
 sol·licitud d’incorporació de canvis i cada actualització de la
@@ -197,8 +197,9 @@ reobertura d’una comparació desada.
 Amb el flux bàsic disponible, es van incorporar els gràfics i
 l’exemple guiat. A principis de desembre també es va preparar el
 desplegament i es va comprovar una primera connexió pública.
-Queda pendent repetir el recorregut públic complet amb la versió
-de referència.
+Queda pendent fer el recorregut complet de creació i consulta
+d’una comparació a la versió pública, tal com es concreta a
+l’apartat~\ref{subsec:comprovacio-interficie-desplegament}.
 
 La PAC2 ja havia plantejat l’ús de traces per verificar el motor
 i havia identificat quines dades calia conservar per documentar
