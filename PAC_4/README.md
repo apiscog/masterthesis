@@ -70,8 +70,8 @@ Els quatre esquemes del capítol 4 es poden regenerar des de `PAC_4` amb `python
 | 1. Introducció, objectius i abast | Integrat | `main` | `out/main.pdf`, O1–O4 i E07 | Autoritzat el pas al capítol següent | `f7ba9dd` | Reprendre els objectius al capítol 3 |
 | 2. Marc conceptual i estat de l’art | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-2.docx` i E08 | Autoritzat el pas al capítol següent | `aecee48` | Reprendre els criteris al capítol 7 |
 | 3. Requisits, metodologia i planificació | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-3.docx`, E09 i E10 | Revisada la cronologia i autoritzat el capítol següent | `aebb988`, `3bf17bf` | Reprendre els requisits a l’avaluació |
-| 4. Disseny i arquitectura | En revisió | `main` | `out/main.pdf`, `out/revisio-capitol-4.docx`, E11 i E12 | | Pendent | Revisar les fronteres i els esquemes amb l’estudiant |
-| 5. Implementació del motor i del flux de comparació | Pendent | Pendent | E02–E03 | | | Preparar el pseudocodi i el cas treballat |
+| 4. Disseny i arquitectura | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-4.docx`, E11 i E12 | Revisada la redacció catalana i autoritzat el capítol següent | `54753d1` | Reprendre les fronteres a la verificació |
+| 5. Implementació del motor i del flux de comparació | En revisió | `main` | `out/main.pdf`, `out/revisio-capitol-5.docx`, E13 i E14 | | Pendent | Revisar el pseudocodi, el cas treballat i les mètriques amb l’estudiant |
 | 6. Interfície, interpretació i desplegament | Pendent | Pendent | E05 | | | Obtenir captures de la versió avaluada |
 | 7. Verificació, avaluació i resultats | Pendent | Pendent | E02–E05 | | | Repetir els casos i comprovar PostgreSQL |
 | 8. Comportament ètic i global i limitacions | Pendent | Pendent | | | | Contrastar la guia oficial de l’aula |

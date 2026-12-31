@@ -1,0 +1,333 @@
+\section{Implementació del motor i del flux de comparació}
+\label{sec:implementacio-motor}
+
+\subsection{Entrada i sortida d’una execució}
+
+El motor rep un escenari, la configuració d’una política, un
+identificador d’execució i la versió que s’associarà al resultat.
+L’escenari fixa les tasques i la capacitat disponible. La política
+decideix quina tasca pendent s’ha d’atendre quan queda un procés
+lliure. Aquesta separació permet aplicar dues regles a la mateixa
+càrrega i explicar quina decisió ha canviat entre les execucions.
+
+La funció \texttt{runSimulation} valida l’entrada, crea la política
+corresponent i inicia el motor. El bucle retorna els resultats
+individuals i la traça ordenada dels esdeveniments. A continuació,
+la funció calcula les mètriques i comprova que el resultat complet
+compleixi el contracte de sortida. D’aquesta manera, el bucle es
+pot comprovar a partir dels instants i les decisions que produeix,
+i el càlcul estadístic es pot provar amb resultats coneguts.
+
+\subsection{Rellotge virtual i cua d’esdeveniments}
+\label{subsec:rellotge-virtual}
+
+El temps de l’escenari s’expressa en ticks, que són unitats de
+temps virtual. A l’inici hi ha una arribada programada per a cada
+tasca. Quan una tasca comença, el motor programa la finalització
+sumant la durada del servei a l’instant d’inici. Entre un fet i el
+següent, el rellotge salta directament al tick corresponent. Si
+hi ha una arribada al tick 2 i el següent fet té lloc al tick 50,
+l’execució passa del 2 al 50.
+
+La cua d’esdeveniments futurs conté arribades i finalitzacions.
+La llista de tasques pendents conté les tasques que ja han arribat
+i encara esperen un procés de treball. Són dues estructures amb
+funcions diferents. La primera determina quan ha de canviar el
+rellotge. La segona ofereix a la política les candidates al
+despatx. El despatx es decideix en el tick actual i queda inscrit
+a la traça. La finalització corresponent sí que s’afegeix a la
+cua d’esdeveniments futurs.
+
+La cua es manté ordenada per tick. A igualtat de tick, les
+finalitzacions precedeixen les arribades. Dins de cada tipus,
+el comparador fa servir la seqüència de la tasca i, si cal,
+l’identificador. En les finalitzacions, l’índex del procés és
+l’últim criteri de desempat. Aquest ordre és propi de la cua
+d’esdeveniments. La política aplica els seus criteris a les
+tasques pendents, i el motor visita els processos lliures per
+ordre d’índex.
+
+L’estructura és un vector ordenat. La cerca binària localitza la
+posició d’inserció en \(O(\log m)\) comparacions per a \(m\)
+esdeveniments pendents. Inserir en aquesta posició o extreure el
+primer element pot desplaçar fins a \(O(m)\) elements. En extreure
+un lot de \(k\) esdeveniments amb el mateix tick, el desplaçament
+es pot repetir per a cadascun. El vector ofereix una implementació
+directa per al prototip, amb un màxim de 1.000 tasques i 64
+processos de treball als contractes. Aquests límits delimiten
+l’entrada admesa. El comportament amb càrregues més grans
+requeriria mesurar els costos d’execució.
+
+\subsection{Bucle de simulació i transicions}
+
+El motor extreu tots els esdeveniments del tick més proper i els
+processa com un lot. Primer allibera els processos que acaben.
+Després incorpora les tasques que arriben. Finalment, assigna les
+tasques pendents als processos lliures.
+
+\paragraph*{Exemple d’una arribada i una finalització en el mateix tick.}
+Hi ha un sol procés de treball. La tasca A comença al tick 0 i
+dura 4 ticks. La tasca B arriba al tick 4 i dura 2 ticks. Al
+tick 4, el motor processa aquests passos en ordre.
+
+\begin{enumerate}
+  \item A acaba i deixa lliure el procés.
+  \item B arriba i entra a la llista de tasques pendents.
+  \item La política tria B, l’única candidata. B comença al tick 4
+  i el motor en programa la finalització al tick 6.
+\end{enumerate}
+
+B ha esperat zero ticks perquè ha pogut participar en el
+despatx del mateix instant en què ha arribat.
+
+\paragraph*{Pseudocodi del bucle de simulació.}
+El bloc següent resumeix els passos del mètode
+\texttt{SimulationEngine.run} per a qualsevol escenari.
+
+\noindent
+\begin{tabular}{|p{0.95\linewidth}|}
+\hline
+\begin{verbatim}
+Valida l’entrada i comprova la configuració de la política
+Programa una arribada per a cada tasca
+Mentre hi hagi esdeveniments programats:
+    Extreu el lot del tick més proper i situa-hi el rellotge
+    Processa les finalitzacions del lot
+    Incorpora les arribades a la llista de pendents
+    Per a cada procés lliure, per ordre d’índex:
+        Demana a la política que triï una tasca pendent
+        Si no hi ha cap tria, acaba aquesta ronda de despatxos
+        Anota les candidates i el motiu abans de retirar la tasca
+        Assigna la tasca al procés i marca-la com a activa
+        Registra el despatx i programa la finalització
+Comprova que totes les tasques han acabat
+Retorna la traça en l’ordre en què s’han registrat els fets
+Retorna els resultats per la seqüència original de les tasques
+\end{verbatim}
+\\ \hline
+\end{tabular}
+
+Cada tasca passa pels estats programada, pendent, activa i
+completada. Durant l’arribada, el motor comprova que la tasca
+encara estava programada. En el despatx, comprova que la tasca
+triada pertany a la llista de pendents i que el tick actual és
+igual o posterior al d’arribada. En la finalització, el procés
+ha de tenir assignada aquella mateixa tasca. Al final, la llista
+de pendents ha de quedar buida i tots els processos han d’estar
+lliures. Aquestes comprovacions són invariants del model,
+és a dir, condicions que s’han de complir en cada execució.
+
+Una tasca de durada zero pot començar i acabar en el mateix
+tick. El motor la marca com a activa i programa la finalització
+per a aquell mateix instant. La finalització entra en el lot
+següent, perquè el lot actual ja s’ha extret. El rellotge es
+manté en el mateix tick mentre hi hagi fets pendents en aquell
+instant. Per exemple, amb un sol procés, una tasca de durada
+zero pot alliberar-lo i permetre el despatx d’una altra tasca
+sense avançar el rellotge. Cada tasca només pot fer una vegada
+cadascuna de les transicions que li corresponen.
+
+El càlcul de la finalització també comprova que la suma de
+l’instant d’inici i la durada es mantingui dins del rang d’enters
+segurs de JavaScript. Un enter segur és un valor que es pot
+representar i distingir exactament dels enters veïns. En el
+resultat, les tasques s’ordenen per la seqüència original,
+mentre que la traça conserva l’ordre efectiu en què s’han
+processat els esdeveniments.
+
+\subsection{Polítiques de planificació i motiu del despatx}
+\label{subsec:implementacio-politiques}
+
+La interfície \texttt{SchedulingPolicy} defineix dues operacions.
+Una tria la tasca següent a partir de les candidates i del tick
+actual. L’altra descriu el criteri emprat. Cada política exposa
+la configuració amb què s’ha construït. El motor en comprova
+la correspondència amb la petició, inclòs l’interval
+d’envelliment quan escau. Això evita que el resultat registri
+uns paràmetres diferents dels que han governat la tria.
+
+FIFO tria l’arribada més antiga. Si coincideix amb la d’una
+altra candidata, fa servir la seqüència de la tasca i, com a
+darrer criteri, l’identificador. La prioritat estricta tria
+el valor numèric de prioritat inicial més alt. Si dues tasques
+tenen el mateix valor, les ordena segons els criteris de FIFO.
+El desempat per identificador és un últim criteri del comparador.
+En un escenari vàlid, cada tasca té una seqüència única.
+
+La política amb envelliment torna a calcular la prioritat en
+cada decisió. Si \(a_i\) és l’arribada de la tasca \(i\), \(p_i\)
+la seva prioritat inicial, \(t\) el tick de despatx i \(d\)
+l’interval d’envelliment, la prioritat efectiva és
+\[
+  p_i^{\mathrm{ef}}(t)=
+  \min\!\left(9,\ p_i+\left\lfloor\frac{t-a_i}{d}\right\rfloor\right).
+\]
+L’interval \(d\) és un enter positiu expressat en ticks. Cada
+interval complet d’espera suma un punt fins al límit de 9.
+Si dues tasques obtenen la mateixa prioritat efectiva, s’aplica
+l’ordre FIFO. Aquesta prioritat només intervé en la selecció
+d’una tasca pendent. La prioritat inicial es conserva per
+agrupar els resultats i comparar els mateixos grups.
+
+Les tres implementacions recorren la llista de candidates i
+retenen la millor segons el seu comparador. Un cop feta la
+tria, el motor registra l’identificador de la tasca, el procés
+assignat, les candidates i el motiu. Si només hi havia una
+candidata, la traça ho indica directament. Si n’hi havia més,
+pot registrar el criteri principal, el seu valor i el desempat
+aplicat. La seqüència de la traça comença a zero i permet
+distingir fets que s’han produït en el mateix tick.
+
+\subsection{Exemple de despatx amb una càrrega comuna}
+
+El cas \texttt{comparison-scenario.json} permet seguir què
+passa amb una sola unitat de capacitat. La
+taula~\ref{tab:implementacio-carrega} mostra les tres tasques
+de l’entrada. La seqüència explica el desempat entre B i C,
+que arriben al mateix instant.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Entrada del cas treballat, amb un procés de treball}
+  \label{tab:implementacio-carrega}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Tasca & Seqüència & Arribada (ticks) & Durada (ticks) & Prioritat inicial \\
+    \midrule
+    A & 0 & 0 & 4 & 9 \\
+    B & 1 & 1 & 3 & 1 \\
+    C & 2 & 1 & 1 & 5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Al tick 0 arriba A i comença immediatament. Al tick 1 arriben
+B i C. Totes dues queden pendents perquè el procés encara
+està ocupat. Al tick 4 acaba A i el procés s’allibera. Les
+polítiques poden triar entre B i C amb les mateixes dades
+d’entrada. La diferència és el criteri de selecció.
+
+FIFO tria B per la seqüència, ja que les dues arribades
+coincideixen. B acaba al tick 7 i aleshores comença C.
+La prioritat estricta tria C perquè la seva prioritat inicial
+és 5. C acaba al tick 5 i aleshores comença B. Amb envelliment
+i un interval de dos ticks, B té prioritat efectiva 2 i C en
+té 6. Per tant, l’envelliment també tria C en aquest cas.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Decisió al tick 4 i espera de les tasques pendents}
+  \label{tab:implementacio-despatx}
+  \begin{tabularx}{\textwidth}{@{}l
+      >{\raggedright\arraybackslash}Xrr@{}}
+    \toprule
+    Política & Ordre de servei & Espera de B & Espera de C \\
+    \midrule
+    FIFO & A, B, C & 3 ticks & 6 ticks \\
+    Prioritat estricta & A, C, B & 4 ticks & 3 ticks \\
+    Envelliment, interval de 2 ticks & A, C, B & 4 ticks & 3 ticks \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+En les tres execucions la darrera tasca acaba al tick 8.
+L’ordre canvia l’espera que assumeix cada tasca tot i que la
+durada del conjunt és la mateixa. La taula~\ref{tab:implementacio-despatx}
+resumeix aquest punt. Al capítol 7 es reprendrà el cas amb els
+resultats de l’avaluació i es contrastarà amb un escenari en què
+l’espera acumulada fa canviar la tria de l’envelliment.
+\FloatBarrier
+
+\subsection{Generació de càrregues amb llavor}
+
+El generador rep el nombre de tasques i de processos, els tipus
+admesos, els rangs d’arribada, durada i prioritat, i la llavor.
+Valida que els rangs siguin coherents i que els valors quedin dins
+dels límits del model. A continuació inicialitza Mulberry32,
+un generador de nombres pseudoaleatoris que produeix una
+seqüència determinada per una llavor de 32 bits.
+
+Per a cada tasca, el generador assigna un identificador i
+extreu el tipus, l’arribada, la durada i la prioritat. Les
+extraccions dels rangs es fan amb valors enters i admeten els
+dos extrems. Després ordena les tasques per arribada i
+identificador i els assigna una seqüència estable. Repetir
+els paràmetres amb la mateixa llavor torna a produir la mateixa
+llista ordenada. Les metadades de cada petició, com ara
+l’identificador de l’escenari o la data de creació, poden variar.
+
+L’escenari desat conserva tant la configuració del generador
+com les tasques concretes que en van sortir. La configuració
+permet repetir la generació, i la llista permet reutilitzar
+l’entrada de la comparació directament. Els rangs acotats
+serveixen per crear experiments controlats. En cada experiment
+cal explicitar quina càrrega s’ha volgut representar per poder
+interpretar-ne els resultats.
+
+\subsection{Càlcul de mètriques i unitats}
+\label{subsec:implementacio-metriques}
+
+Abans d’agregar les mesures, la funció de mètriques comprova
+que hi hagi exactament un resultat per tasca i que l’arribada,
+la prioritat inicial, la durada i el procés assignat siguin
+coherents amb l’escenari. L’espera és la diferència entre
+l’inici del servei i l’arribada. El temps total al sistema és
+la diferència entre la finalització i l’arribada. Totes dues
+mesures s’expressen en ticks.
+
+El tram simulat \(T\) va de la primera arribada a l’última
+finalització. Si \(C\) és el nombre de tasques completades,
+\(W\) és el nombre de processos i \(B\) és la suma dels temps
+de servei de totes les tasques, les mètriques globals són
+\[
+  \text{ritme de processament}=\frac{C}{T},
+  \qquad
+  \text{utilització}=\frac{B}{W T}.
+\]
+El ritme s’expressa en tasques per tick. La utilització és la
+fracció de capacitat ocupada i es pot presentar com un
+percentatge. Si el tram val zero, totes dues divisions queden
+indefinides i el resultat les representa amb \texttt{null}.
+Una espera de zero ticks, en canvi, és un resultat vàlid.
+
+Per resumir les esperes i els temps totals, el motor calcula
+la mitjana, la mediana, el màxim i el percentil 95. Si la
+mostra té \(n\) valors ordenats, el percentil és el valor que
+ocupa la posició \(\lceil 0{,}95\,n\rceil\), comptant des
+d’1. Amb tres tasques correspon al valor més alt. En aquest
+cas descriu l’execució concreta i s’ha de llegir juntament
+amb la mida de la mostra. Una mostra buida conserva una mida
+de zero i els estadístics queden indefinits.
+
+Els resums globals es complementen amb els resultats agrupats
+per prioritat inicial. Això permet veure si l’espera canvia
+de manera diferent entre grups, encara que la mitjana global
+sigui semblant. El motor retorna els nombres sense aplicar-hi
+arrodoniments de presentació. La interfície els formata quan
+els mostra.
+
+\Needspace{0.4\textheight}
+\subsection{De la previsualització a la recuperació}
+
+En crear una càrrega des del navegador, el formulari envia els
+paràmetres de generació i rep una previsualització. L’operació
+calcula les tasques en memòria i les torna al formulari perquè
+es puguin revisar. Quan la persona decideix desar-les,
+la web envia l’escenari que ha rebut. D’aquesta manera, la
+llista desada correspon a les tasques que s’han mostrat.
+
+La comparació s’inicia amb l’identificador d’aquest escenari
+i les configuracions de les polítiques. El servei en recupera
+una instantània i passa el mateix contingut a totes les
+execucions. Cada crida al motor crea la seva cua, els seus
+processos i el seu estat intern. Quan han acabat totes les
+execucions, el servei desa l’entrada i els resultats en
+una sola operació, tal com es descriu a
+l’apartat~\ref{subsec:arquitectura-dades}.
+
+En tornar a obrir la comparació, la web recupera els registres
+desats. La traça permet reconstruir la cua i els processos al
+pas seleccionat. Les mètriques, els temps de les tasques i
+els motius dels despatxos són els que es van obtenir en
+l’execució original. El capítol següent mostra com es poden
+consultar i interpretar des de la interfície.
