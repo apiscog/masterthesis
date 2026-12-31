@@ -55,8 +55,8 @@ la replicació i els reintents.
 
 La planificació resol quina tasca pendent rep un recurs disponible. És
 dinàmica perquè hi pot haver noves arribades mentre se n’executen d’altres.
-Es pren en línia, és a dir, amb la informació disponible en el moment de
-la tria. Amb un nombre fix de processos, les polítiques ordenen l’accés a
+La tria es fa en línia, és a dir, amb la informació disponible en aquell
+moment. Amb un nombre fix de processos, les polítiques ordenen l’accés a
 la mateixa capacitat de servei.
 
 \subsubsection{FIFO}
@@ -74,7 +74,7 @@ requereix també definir quina mena de tracte es vol garantir.
 La prioritat estricta selecciona primer la tasca amb més prioritat inicial.
 FIFO es pot aplicar entre tasques del mateix nivell. La regla afavoreix el
 servei preferent d’una classe urgent. Si arriben tasques d’alta prioritat
-de forma sostinguda, les de prioritat inferior poden quedar ajornades
+de manera sostinguda, les de prioritat inferior poden quedar ajornades
 indefinidament. Aquest fenomen s’anomena \emph{inanició}. En una càrrega
 finita que es processa fins a exhaurir la cua, l’efecte que es pot
 observar és l’acumulació d’espera abans que les tasques ajornades acabin.
@@ -119,7 +119,7 @@ que orienten l’avaluació.
       >{\raggedright\arraybackslash}X
       >{\raggedright\arraybackslash}X@{}}
     \toprule
-    Política & Criteri & Efecte a estudiar & Risc principal \\
+    Política & Criteri & Efecte que cal estudiar & Risc principal \\
     \midrule
     FIFO & Ordre d’arribada & Línia base fàcil d’interpretar & Una tasca urgent pot quedar darrere d’altres de pendents \\
     Prioritat estricta & Prioritat inicial i ordre d’arribada en cas d’empat & Atenció preferent de les tasques urgents & Esperes extremes en les prioritats baixes \\
@@ -144,8 +144,8 @@ l’espera més llarga. En casos molt petits, el percentil pot coincidir amb
 el màxim i s’ha d’interpretar com una dada descriptiva. El recompte de
 tasques que superen un llindar és una altra mesura útil quan hi ha un
 límit d’espera definit. Al prototip, els resums per prioritat inicial
-permeten examinar si els canvis en les mètriques globals es reparteixen
-de manera desigual \parencite{wierman2011fairness}.
+permeten veure si els canvis en l’espera afecten tots els grups de la
+mateixa manera \parencite{wierman2011fairness}.
 
 El ritme de processament (\emph{throughput}) expressa quantes tasques
 s’han completat per unitat de temps simulat. La utilització relaciona el
@@ -170,8 +170,8 @@ explicar una decisió concreta.
 La simulació per esdeveniments discrets representa el canvi d’estat en
 instants concrets. El rellotge virtual pot passar directament d’un
 esdeveniment al següent, sense recórrer tots els instants intermedis
-\parencite{banks2010des,simpyTime}. Quan dos esdeveniments comparteixen
-instant, el model ha de fixar-ne l’ordre. Per exemple, si un procés
+\parencite{banks2010des,simpyTime}. Quan dos esdeveniments es produeixen
+al mateix instant, el model ha de fixar-ne l’ordre. Per exemple, si un procés
 acaba just quan arriba una tasca nova, aquest ordre determina si la
 nova tasca pot participar en el despatx d’aquell instant. El capítol
 d’implementació explica la regla adoptada i els desempats.
@@ -184,7 +184,7 @@ configuracions sota condicions experimentals equivalents
 els paràmetres i la llavor per tornar a produir les mateixes tasques.
 Si es vol estudiar la variabilitat de la càrrega, convé generar
 escenaris amb llavors diferents i tornar a aplicar totes les polítiques
-a cadascuna de les entrades. Repetir una mateixa llavor comprova la
+a cadascuna de les entrades. Fer servir la mateixa llavor permet comprovar la
 reproduïbilitat, mentre que variar-la permet examinar la consistència
 del resultat amb altres càrregues.
 
@@ -199,8 +199,8 @@ concret de regles de selecció.
 Sargent distingeix la verificació, que comprova si el programa
 implementa el model correctament, de la validació, que examina si el
 model és adequat per al seu propòsit \parencite{sargent2007verification}.
-Un cas de resultat calculable permet verificar qui ha començat a cada
-instant i quant ha esperat. També serveix per comprovar invariants, és
+Un cas que es pot resoldre a mà permet comprovar quan ha començat
+cada tasca i quant de temps s’ha esperat. També serveix per comprovar invariants, és
 a dir, condicions que s’han de complir sempre. Per exemple, cada tasca
 ha de començar després d’arribar o en el mateix instant, i un procés
 només pot executar-ne una alhora. L’adequació del model es valora en
@@ -236,9 +236,9 @@ de construir com un mecanisme addicional.
 
 SimPy és una biblioteca de Python, un llenguatge de programació d’ús
 general. Proporciona un rellotge virtual i permet construir models amb
-processos, esdeveniments i recursos \parencite{simpyTime}. Al seu
-damunt cal definir les regles del model i construir les funcions de la
-plataforma, com ara la gestió d’escenaris i la consulta de comparacions.
+processos, esdeveniments i recursos \parencite{simpyTime}. Amb aquesta
+biblioteca com a base, cal definir les regles del model i implementar
+funcions com la gestió d’escenaris i la consulta de comparacions.
 SimuQ, una aplicació educativa de David Caballero Flores, utilitza SimPy
 per estudiar sistemes amb punts de servei, com ara finestretes
 d’atenció \parencite{caballero2016simuq}. És un antecedent proper
@@ -250,10 +250,10 @@ n8n permet configurar fluxos de treball amb un editor visual. En el
 mode cua, Redis coordina les execucions que uns processos de treball
 independents recullen i executen \parencite{n8nQueueMode}. El node
 d’espera, un component del flux, en pot suspendre l’execució durant un
-interval de temps o fins que es produeixi una condició de represa
+interval de temps o fins que es compleixi una condició de represa
 \parencite{n8nWait}. Aquesta pausa forma part del temps de l’execució
-del flux. Per fer a n8n un experiment amb temps virtual i polítiques
-intercanviables, caldria integrar-hi la lògica que representa la cua i
+del flux. Per fer un experiment amb temps virtual i polítiques
+intercanviables a n8n, caldria integrar-hi la lògica que representa la cua i
 aplica les regles del model.
 
 La taula~\ref{tab:estat-art-eines} compara les eines més properes segons
@@ -272,7 +272,7 @@ flux d’experimentació del TFM.
     Eina & Orientació & Capacitat relacionada & Diferència amb QueueScope \\
     \midrule
     BullMQ & Cua de tasques & Processos de treball, FIFO i prioritats & Gestió operativa de tasques \\
-    RabbitMQ & Missatgeria & Lliurament a consumidors i suport de prioritats & Intermediació de missatges entre components \\
+    RabbitMQ & Missatgeria & Lliurament a consumidors i gestió de prioritats & Intermediació de missatges entre components \\
     SimPy & Biblioteca de simulació & Esdeveniments, processos i recursos & Cal definir el model i construir l’aplicació web \\
     SimuQ & Simulació educativa & Configuració i simulació de cues de servei & Orientació a punts de servei i dimensionament \\
     n8n & Automatització web & Edició visual i execució de fluxos amb cua & El temps d’espera forma part del flux executat \\

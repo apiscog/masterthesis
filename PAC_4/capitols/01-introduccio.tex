@@ -6,7 +6,7 @@
 Quan una persona confirma una compra en una botiga en línia, espera que
 l’aplicació li indiqui si la comanda s’ha registrat. L’enviament del correu de
 confirmació, la generació de la factura o la preparació d’un informe de vendes
-poden continuar després d’haver respost. Aquestes operacions són tasques
+poden continuar després que l’aplicació hagi respost. Aquestes operacions són tasques
 asíncrones perquè es processen en segon pla, amb independència de la resposta
 immediata que rep la persona usuària. El \emph{backend}, és a dir, la part de
 l’aplicació que executa la lògica i gestiona les dades, pot conservar les
@@ -16,7 +16,7 @@ tasques pendents en una cua de treball. Els processos de treball
 Quan hi ha capacitat lliure, una tasca es pot atendre tan bon punt arriba.
 En canvi, si tots els processos estan ocupats, les tasques noves s’han
 d’esperar. Quan queda un procés lliure i hi ha més d’una candidata, la política
-de planificació determina quina es posa en execució. La capacitat i l’ordre
+de planificació determina quina comença a executar-se. La capacitat i l’ordre
 de servei són dos factors diferents. Augmentar el nombre de processos pot
 alleugerir l’acumulació de tasques. Canviar la política modifica quines tasques
 s’atenen primer amb els recursos disponibles \cite{harchol2013performance}.
@@ -27,7 +27,7 @@ la confirmació ha d’esperar el seu torn. Si la regla dona prioritat a les
 confirmacions, una de nova pot avançar l’informe mentre aquest encara és a la
 cua. Aquesta tria pot escurçar l’espera d’una tasca urgent i allargar la
 d’una altra. Si les confirmacions continuen arribant i són sempre preferents,
-convé examinar quant temps acumulen les tasques amb menys prioritat.
+convé examinar quant de temps arriben a esperar les tasques amb menys prioritat.
 
 El problema del treball consisteix a observar aquest repartiment de les
 esperes sota condicions conegudes. La pregunta és com canvien l’ordre de
@@ -45,18 +45,18 @@ disposin del mateix nombre de processos. La simulació per esdeveniments
 discrets permet representar les arribades i les finalitzacions amb un
 rellotge virtual \cite{banks2010des}. Quan es produeix un d’aquests fets,
 l’estat de la cua o dels processos pot canviar. El rellotge avança entre
-instants rellevants i permet estudiar la càrrega sense esperar que
-transcorrin les durades en temps real.
+instants rellevants i permet estudiar la càrrega sense esperar el temps
+que duraria l’execució real.
 
 QueueScope és el prototip web desenvolupat per fer aquesta comparació. Des
 de la interfície es pot definir una càrrega fictícia, seleccionar diverses
 polítiques i consultar-ne els resultats. Cada comparació conserva una
 instantània, és a dir, una còpia de les tasques i dels recursos tal com eren
-en iniciar-la. Aquesta còpia permet identificar quines dades han rebut les
-polítiques, fins i tot si més endavant es preparen altres escenaris. Les
-directrius STRESS per documentar estudis de simulació emmarquen la necessitat
-de descriure el model, les entrades i el procediment amb prou detall per
-reproduir-los \cite{monks2019stress}.
+en iniciar-la. Aquesta còpia permet saber amb quines dades s’ha executat
+cada política, fins i tot si més endavant es preparen altres escenaris.
+Les directrius STRESS recomanen descriure el model, les entrades i el
+procediment amb prou detall per poder repetir l’experiment
+\cite{monks2019stress}.
 
 La plataforma presenta el nombre de tasques completades, el temps
 d’espera i la utilització dels processos, que expressa quina proporció de
@@ -91,7 +91,7 @@ l’espera, les tasques completades i l’ús dels recursos.
   inicial utilitzat per generar la seqüència pseudoaleatòria.
 
   \item[O2.] \textbf{Desenvolupar un motor de simulació amb polítiques
-  intercanviables.} Executar sobre la mateixa entrada FIFO
+  intercanviables.} Aplicar a la mateixa càrrega FIFO
   (\emph{first in, first out}, o ordre d’arribada), prioritat estricta i
   prioritat amb envelliment. La prioritat estricta afavoreix les tasques
   amb més prioritat inicial. Amb envelliment, la prioritat que s’aplica en
@@ -158,8 +158,8 @@ l’entorn on s’executa.
 
 \subsection{Motivació personal}
 
-Professionalment he treballat sobretot en el desenvolupament de servidor
-amb Java i Spring Boot, un entorn per construir aplicacions Java. En
+Professionalment he treballat sobretot en el desenvolupament d’aplicacions
+de servidor amb Java i Spring Boot, un marc de treball per a Java. En
 projectes amb integracions entre sistemes i processos en segon pla, m’ha
 interessat entendre què passa quan diverses operacions necessiten els
 mateixos recursos alhora. Aquest TFM m’ha donat l’oportunitat d’aïllar una

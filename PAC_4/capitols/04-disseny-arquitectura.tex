@@ -1,0 +1,284 @@
+\section{Disseny i arquitectura}
+\label{sec:disseny-arquitectura}
+
+\subsection{Vista general del sistema}
+
+Quan s’inicia una comparació a QueueScope, el navegador envia
+l’identificador de l’escenari i les polítiques seleccionades. L’API
+recupera les tasques, demana al motor que apliqui cada política i
+desa les execucions abans de retornar el resultat. Així, la web
+pot mostrar la comparació i recuperar-la més endavant des de la
+mateixa adreça. La figura~\ref{fig:arquitectura-components} situa
+els components que intervenen en el recorregut.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/arquitectura-components.png}
+  \caption{Components de QueueScope i responsabilitats en una comparació. Elaboració pròpia.}
+  \label{fig:arquitectura-components}
+\end{figure}
+
+El codi s’organitza en un monorepositori. Això vol dir que
+l’aplicació web, l’API i els paquets compartits es mantenen dins
+d’un mateix repositori Git. Els espais de treball d’npm, el gestor
+de dependències del projecte, permeten compilar cada paquet per
+separat amb un registre comú de versions. D’aquesta manera, un canvi
+en un contracte es pot revisar juntament amb els canvis en els
+components que en fan servir els tipus i els esquemes.
+
+Al servidor, l’API és un monòlit modular. Un únic servei agrupa
+les operacions sobre escenaris, comparacions i dades, amb
+responsabilitats repartides entre mòduls. NestJS és el marc de
+desenvolupament que connecta les peticions del navegador amb el
+controlador corresponent. Les peticions utilitzen HTTP, el protocol
+de comunicació amb el servidor. Els controladors exposen les
+operacions i els serveis coordinen la validació, el motor i la
+persistència. El navegador accedeix a aquestes operacions mitjançant
+l’API. El servidor s’encarrega d’accedir a la base de dades.
+
+A cada petició de creació, l’API executa la comparació abans de respondre.
+Aquesta decisió simplifica la coordinació de les execucions
+perquè totes parteixen de la mateixa còpia de l’entrada i es
+desen juntes. L’abast acotat del prototip permet mantenir aquest
+recorregut directe. Una simulació més llarga ocuparia el servei
+durant més temps. Per valorar si convé separar l’execució en un
+procés propi, caldria mesurar la càrrega i la latència de l’API.
+Els processos de treball que es configuren en un escenari
+representen la capacitat disponible dins del model.
+\FloatBarrier
+
+\subsection{Model de domini i contractes compartits}
+
+L’escenari descriu la càrrega i la capacitat disponible. Cada
+tasca hi té un identificador, una posició estable, un tipus, un
+instant d’arribada, una durada i una prioritat inicial. L’origen
+de l’escenari indica si s’ha definit manualment o si s’ha generat
+amb paràmetres i una llavor. En aquest segon cas, l’escenari
+conserva tant els paràmetres de generació com les tasques que
+se n’han obtingut.
+
+Una execució aplica una política a una instantània i produeix
+un resultat per tasca, les mètriques i la traça dels esdeveniments.
+La comparació reuneix dues o tres execucions amb polítiques
+diferents. L’interval d’envelliment forma part de la configuració
+de la política que el necessita. Separar l’escenari de la política
+permet repetir una càrrega i canviar únicament la regla de
+selecció. Cada execució registra la versió del motor amb què
+s’ha obtingut el resultat.
+
+El paquet \texttt{@queuescope/contracts} conté els tipus i els
+esquemes amb què es validen aquestes dades. La biblioteca Zod
+comprova aquests esquemes durant l’execució del programa.
+Per exemple, es pot verificar que el nombre de processos es troba
+dins dels límits previstos, que una llista de polítiques és vàlida
+i que una comparació recuperada té el format que espera el
+navegador. Els mateixos esquemes permeten obtenir els tipus de
+TypeScript que utilitzen els components.
+
+La web valida els formularis i interpreta les respostes. L’API
+torna a validar les peticions que rep, ja que també les poden
+enviar altres clients. El motor fa servir els contractes de domini
+i es pot executar sense el servidor, la base de dades ni el
+navegador. Això permet provar les polítiques sense haver d’engegar
+serveis externs. La interfície comuna de les polítiques
+separa la tria de la tasca del bucle de simulació. El capítol 5
+detalla com es fa aquesta tria i com queda registrada.
+
+\clearpage
+\subsection{Operacions de l’API i recorregut d’una comparació}
+\label{subsec:arquitectura-flux}
+
+La preparació d’un escenari té dos moments. La previsualització
+genera les tasques i les retorna perquè es puguin revisar. Quan
+la persona confirma la càrrega, la web envia l’escenari concret
+que s’ha previsualitzat perquè es desi. Aquest pas conserva les
+tasques que s’han mostrat al formulari. La
+taula~\ref{tab:arquitectura-api} recull les operacions d’aquest
+recorregut.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Operacions de l’API per preparar i comparar escenaris}
+  \label{tab:arquitectura-api}
+  \begin{tabularx}{\textwidth}{@{}l
+      >{\raggedright\arraybackslash}p{5.2cm}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Mètode & Ruta & Funció \\
+    \midrule
+    POST & \texttt{/scenarios/preview} & Generar i retornar una càrrega sense desar-la. \\
+    POST & \texttt{/scenarios} & Desar l’escenari amb les seves tasques. \\
+    GET & \texttt{/scenarios} & Llistar els escenaris desats. \\
+    GET & \texttt{/scenarios/\{id\}} & Recuperar un escenari amb la capacitat i les tasques. \\
+    POST & \texttt{/comparisons} & Executar i desar una comparació amb les polítiques seleccionades. \\
+    GET & \texttt{/comparisons/\{id\}} & Recuperar la comparació desada i les seves execucions. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+En crear una comparació, el servei valida que l’escenari i les
+polítiques tinguin el format requerit. Després recupera l’escenari
+desat i en fa una còpia per a l’experiment. El servei passa la
+mateixa còpia al motor per a cada política. Quan totes les
+execucions han acabat, el servei escriu
+conjuntament la comparació i els registres associats. La
+figura~\ref{fig:arquitectura-sequencia} mostra l’ordre de les
+operacions per a una petició vàlida.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/arquitectura-sequencia.png}
+  \caption{Seqüència de creació d’una comparació sobre un escenari desat. Elaboració pròpia.}
+  \label{fig:arquitectura-sequencia}
+\end{figure}
+\FloatBarrier
+
+L’API respon amb el codi \(400\) si la petició és invàlida i amb
+el codi \(404\) si l’identificador és vàlid però l’escenari no
+existeix. Quan es crea la comparació, el navegador rep el codi \(201\)
+i les dades de la comparació desada. Si s’obre més endavant
+l’adreça del resultat, la petició de consulta llegeix la instantània
+i els resultats persistits. Per tant, les xifres que es mostren
+continuen vinculades a l’execució original encara que la versió
+del motor disponible hagi canviat. La consulta també és la via
+d’accés per a les comparacions antigues.
+\FloatBarrier
+
+\subsection{Persistència i model relacional}
+\label{subsec:arquitectura-dades}
+
+PostgreSQL conserva els escenaris i les execucions. Prisma és
+el client amb què l’API llegeix i escriu els registres
+segons el model de dades del projecte. La
+figura~\ref{fig:arquitectura-dades} mostra les cinc taules
+principals. A cada relació, el costat \(N\) indica que una
+entitat pot tenir diversos registres associats. Per exemple,
+un escenari pot tenir diverses comparacions i cada comparació
+agrupa les seves execucions.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.94\linewidth]{figures/arquitectura-dades.png}
+  \caption{Relacions entre escenaris, comparacions i execucions. Elaboració pròpia a partir de l’esquema de dades.}
+  \label{fig:arquitectura-dades}
+\end{figure}
+
+La taula \texttt{scenarios} conserva la capacitat i l’origen de
+la càrrega. La taula \texttt{scenario\_tasks} desa una fila per
+tasca. L’identificador i la seqüència de la tasca són únics dins
+del seu escenari. Aquesta seqüència permet recuperar-ne l’ordre
+original, amb independència de l’ordre amb què arribin les
+files d’una consulta.
+
+La taula \texttt{comparisons} manté l’enllaç amb l’escenari
+i la instantània completa amb què es va fer l’experiment.
+La instantània es conserva en JSON, un format estructurat que
+permet representar l’escenari i la llista ordenada de tasques
+en un sol camp. L’enllaç permet relacionar un escenari amb les
+seves comparacions. La còpia conserva els valors concrets amb què
+es van calcular els resultats. Això introdueix una duplicació
+acotada i fa que l’entrada de l’experiment formi part del
+resultat que es pot consultar.
+
+Cada fila de \texttt{runs} identifica una execució i conté la
+política, els seus paràmetres, la versió del motor, les mètriques
+i la traça quan està disponible. La taula
+\texttt{run\_task\_results} conserva els instants d’arribada, inici
+i finalització de cada tasca, el procés assignat i els temps
+calculats. Els instants administratius de creació i execució
+registren l’hora del sistema. Els instants de les tasques estan
+expressats en ticks. El servei ordena les execucions i els resultats
+per tasca per reconstruir la comparació en el mateix ordre.
+
+El servei crea la comparació, les execucions i els resultats
+individuals amb una escriptura conjunta a Prisma. L’operació
+és atòmica, és a dir, el desament es completa com un conjunt.
+L’esquema també fixa les relacions entre registres. Per exemple,
+una comparació remet a un escenari existent i cada resultat
+individual pertany a una execució.
+
+L’evolució de l’esquema queda registrada amb migracions,
+els canvis ordenats que s’apliquen a la base de dades. Les dues
+primeres incorporen els escenaris i les comparacions. La següent
+afegeix el camp opcional de la traça a les execucions. Els
+registres anteriors es poden continuar consultant amb les
+mètriques i els resultats individuals que ja tenien desats.
+Quan manca la traça, la interfície ho indica i conserva la
+línia temporal basada en els instants de les tasques.
+\FloatBarrier
+
+\subsection{Fronteres de la interfície web}
+
+React és la biblioteca amb què es construeixen les pantalles
+del navegador. La interfície agrupa el codi per funcionalitat.
+La creació d’escenaris i la consulta de comparacions tenen
+adaptadors propis, que coneixen les operacions de l’API i els
+esquemes de resposta. Tots dos fan servir un mòdul comú per
+enviar i rebre peticions HTTP. Així, els components de pantalla
+poden centrar-se en els formularis, la navegació i la presentació
+dels resultats.
+
+Quan es crea un escenari, el formulari valida les dades, les envia
+a l’adaptador i permet confirmar la càrrega previsualitzada. Quan
+es consulta un resultat, la pàgina recupera la comparació
+desada. TanStack Query gestiona l’estat
+de les peticions del navegador, com ara l’espera o els errors.
+Les taules i els gràfics presenten els valors que retorna l’API.
+
+La reconstrucció de la traça i l’animació són tasques separades.
+Una funció reconstrueix l’estat de la cua i dels processos fins
+a l’esdeveniment seleccionat. El component visual representa les
+arribades, els despatxos i les finalitzacions a partir d’aquest
+estat. Les decisions i les mètriques provenen de la comparació
+desada. Això permet comprovar l’ordre dels passos i l’estat
+reconstruït sense executar l’animació ni tornar a engegar el motor.
+
+\Needspace{0.40\textheight}
+\subsection{Configuració del desplegament}
+
+L’entorn local utilitza processos separats per a la web i
+l’API. Docker Compose, que permet definir i engegar serveis
+en contenidors, prepara la instància de PostgreSQL. La web es
+connecta a l’adreça de l’API, i el servidor és el component que
+té les dades de connexió a la base. Aquest repartiment es
+manté en l’esquema públic previst, representat a la
+figura~\ref{fig:arquitectura-desplegament}.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/arquitectura-desplegament.png}
+  \caption{Distribució dels components en la configuració de desplegament. Elaboració pròpia.}
+  \label{fig:arquitectura-desplegament}
+\end{figure}
+
+Vercel allotja els fitxers de la web. El navegador els carrega
+i envia les peticions al servei de l’API, allotjat a Render.
+Neon proporciona la base PostgreSQL. La configuració de Render
+preveu aplicar les migracions abans d’iniciar l’API. El
+seguiment documenta una primera connexió pública en què es va
+carregar el llistat d’escenaris. Al capítol 6 es reprendrà
+l’estat del desplegament. La comprovació de la versió avaluada
+requereix confirmar la referència desplegada i repetir el
+recorregut públic complet.
+\FloatBarrier
+
+\subsection{Comprovació de les fronteres}
+
+El disseny permet comprovar per separat el model, les peticions
+i la presentació. Les proves de polítiques inclouen l’execució
+sobre una mateixa entrada i el registre de la configuració escollida.
+Una prova automatitzada de l’API comprova que es pugui crear i
+recuperar una comparació amb la mateixa instantània. Fa servir
+un doble de persistència. La recuperació amb
+PostgreSQL local es contrasta amb la comprovació manual descrita
+al capítol anterior. A la web, la prova de reconstrucció comprova
+que es pugui aplicar un sol esdeveniment encara que n’hi hagi
+diversos en el mateix tick.
+
+La separació també determina què cal modificar si s’hi incorpora
+una política. La regla de selecció es pot implementar al motor
+sense alterar el mecanisme que fa avançar el rellotge. Per
+oferir-la a la plataforma també cal actualitzar el contracte
+compartit i el selector web. L’arquitectura delimita aquests canvis
+i permet comprovar cadascuna de les responsabilitats amb les
+proves corresponents.

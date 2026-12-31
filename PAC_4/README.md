@@ -60,6 +60,8 @@ L’última ordre aplica les convencions de la mostra en Word, actualitza l’í
 
 La figura de planificació del capítol 3 es pot regenerar des de `PAC_4` amb `python figures/planificacio-pac3.py` i Pillow. El registre E09 recull les fonts dels períodes representats.
 
+Els quatre esquemes del capítol 4 es poden regenerar des de `PAC_4` amb `python figures/arquitectura.py` i Pillow. E11 i E12 en recullen les fonts al repositori de producte.
+
 ## Seguiment
 
 | Fase o capítol | Estat | Branca | Evidència o PDF | Observacions de l’estudiant | Commit d’integració | Següent acció |
@@ -67,8 +69,8 @@ La figura de planificació del capítol 3 es pot regenerar des de `PAC_4` amb `p
 | Fase 0 | Aprovat | `main` | `out/mostra.pdf`, `out/mostra-pac4.docx` i E01, E02 i E06 | LaTeX com a font mestra. Autoritzat l’inici del capítol 1. Termini confirmat. | Pendent | Contrastar la plantilla i la guia de l’aula quan estiguin disponibles |
 | 1. Introducció, objectius i abast | Integrat | `main` | `out/main.pdf`, O1–O4 i E07 | Autoritzat el pas al capítol següent | `f7ba9dd` | Reprendre els objectius al capítol 3 |
 | 2. Marc conceptual i estat de l’art | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-2.docx` i E08 | Autoritzat el pas al capítol següent | `aecee48` | Reprendre els criteris al capítol 7 |
-| 3. Requisits, metodologia i planificació | En revisió | `main` | `out/main.pdf`, `out/revisio-capitol-3.docx`, E09 i E10 | | Pendent | Revisar els requisits, les fites i la traçabilitat amb l’estudiant |
-| 4. Disseny i arquitectura | Pendent | Pendent | E01 | | | Contrastar decisions i diagrames amb el codi |
+| 3. Requisits, metodologia i planificació | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-3.docx`, E09 i E10 | Revisada la cronologia i autoritzat el capítol següent | `aebb988`, `3bf17bf` | Reprendre els requisits a l’avaluació |
+| 4. Disseny i arquitectura | En revisió | `main` | `out/main.pdf`, `out/revisio-capitol-4.docx`, E11 i E12 | | Pendent | Revisar les fronteres i els esquemes amb l’estudiant |
 | 5. Implementació del motor i del flux de comparació | Pendent | Pendent | E02–E03 | | | Preparar el pseudocodi i el cas treballat |
 | 6. Interfície, interpretació i desplegament | Pendent | Pendent | E05 | | | Obtenir captures de la versió avaluada |
 | 7. Verificació, avaluació i resultats | Pendent | Pendent | E02–E05 | | | Repetir els casos i comprovar PostgreSQL |

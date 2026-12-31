@@ -15,15 +15,15 @@ valors que es mostren.
 El públic previst inclou estudiants que necessiten entendre per què
 canvia una decisió i professionals que volen provar una regla amb una
 càrrega coneguda. Per a tots dos perfils, el flux es completa des del
-navegador. Aquest es comunica amb el servidor a través de l’API,
+navegador, que es comunica amb el servidor mitjançant l’API,
 la interfície que defineix quines operacions es poden demanar i com
-s’intercanvien les dades. Els exemples petits permeten seguir el recorregut d’una
-tasca i comprovar els càlculs a mà. Els escenaris generats permeten
+s’intercanvien les dades. Els exemples petits permeten seguir el
+recorregut d’una tasca i comprovar els càlculs a mà. Els escenaris generats permeten
 variar la càrrega i la capacitat disponible de manera controlada.
 
 El mínim de la proposta era comparar dues polítiques. El prototip
 incorpora FIFO, prioritat estricta i prioritat amb envelliment. Per
-obrir una comparació se’n trien dues o tres. S’hi conserva la mateixa
+crear una comparació se’n trien dues o tres. S’hi conserva la mateixa
 instantània d’entrada per a totes les execucions. La comparació de les
 mètriques agregades forma part del flux mínim. La consulta de la traça
 amplia aquest flux quan interessa explicar una decisió concreta.
@@ -32,7 +32,7 @@ amplia aquest flux quan interessa explicar una decisió concreta.
 \label{subsec:requisits-funcionals}
 
 Els requisits de la taula~\ref{tab:requisits-funcionals} descriuen
-funcions que es poden comprovar amb un comportament observable. La
+funcions que es poden comprovar observant què fa la plataforma. La
 configuració de l’escenari estableix les dades d’entrada. La tria de
 polítiques i, quan escau, l’interval d’envelliment defineixen les
 alternatives de l’experiment. Aquesta separació permet atribuir una
@@ -70,7 +70,7 @@ candidates que hi havia en aquell instant.
     En reobrir la comparació es recuperen l’entrada, les polítiques, els resultats i les mètriques desades. La consulta es resol sense repetir la simulació. \\
     \addlinespace
     RF5 & Consultar les mètriques des del navegador &
-    Cada política mostra les esperes, les tasques completades, el ritme de processament i la utilització. Els resultats per prioritat fan servir la prioritat inicial. \\
+    Per a cada política, la web mostra les esperes, les tasques completades, el ritme de processament i la utilització. Els resultats s’agrupen per prioritat inicial. \\
     \addlinespace
     RF6 & Explicar els despatxos amb la traça &
     En una comparació amb traça, es pot avançar fins a un despatx i veure la tasca triada, les candidates i el motiu registrat per la política. \\
@@ -110,10 +110,10 @@ la versió desplegada.
     ID & Requisit & Criteri de verificació \\
     \midrule
     RQ1 & Reproduïbilitat de la càrrega i de l’execució &
-    La mateixa llavor i els mateixos paràmetres generen la mateixa càrrega ordenada. Amb una mateixa versió del motor i configuració, es repeteixen els resultats de simulació. \\
+    Amb la mateixa llavor i els mateixos paràmetres s’obté la mateixa càrrega ordenada. Si es mantenen la versió del motor i la configuració, es repeteixen els resultats. \\
     \addlinespace
     RQ2 & Correcció temporal i validació de les entrades &
-    Les proves cobreixen arribades simultànies, durada zero i diversos processos. Es rebutgen entrades fora dels límits i comparacions amb polítiques repetides. \\
+    Les proves inclouen arribades simultànies, tasques de durada zero i més d’un procés de treball. Es rebutgen les entrades fora dels límits i les comparacions amb polítiques repetides. \\
     \addlinespace
     RQ3 & Interpretació de les dades i accés als resultats &
     Les taules indiquen les unitats de les mètriques. Amb moviment reduït, es pot avançar manualment per la traça i consultar els estats textuals. \\
@@ -138,15 +138,15 @@ completar abans el formulari web o la base de dades.
 
 La integració va avançar des del motor fins al recorregut complet.
 Les proves unitàries comproven regles aïllades, com el desempat
-o el càlcul de les esperes. Les proves de l’API exerciten les
+o el càlcul de les esperes. Les proves de l’API comproven les
 operacions amb què el navegador demana una comparació i en consulta
 el resultat. La prova automatitzada de comparacions fa servir
 un doble de persistència, que substitueix la base de dades en
-aquella execució. La comprovació de conservació de les dades es
-va fer també amb PostgreSQL local, el gestor de base de dades del
+aquella execució. També es va comprovar que les dades es conservaven
+amb PostgreSQL local, el gestor de base de dades del
 prototip. El seguiment documenta la recuperació de comparacions
-després de reiniciar l’API i després de recarregar la vista web en
-una fase posterior. La referència per repetir aquestes proves
+després de reiniciar l’API i, en una fase posterior, després de
+recarregar la pàgina. La referència per repetir aquestes proves
 és la versió del codi identificada pel commit \texttt{b8e4e65}.
 
 El repositori inclou un procés d’integració contínua. Amb cada
@@ -157,10 +157,10 @@ de tipus, les proves i la compilació. El quadern tècnic recull
 comprovacions locals en diferents punts del desenvolupament.
 La configuració del procés permet identificar quines comprovacions
 s’han previst. Els resultats observats s’han d’atribuir a les
-execucions i a l’entorn de què es disposa d’evidència.
+execucions i als entorns en què s’han documentat.
 
 L’avaluació de les polítiques segueix un procediment propi. Es fixa
-l’escenari, s’apliquen les alternatives sobre les mateixes tasques
+l’escenari, s’apliquen les alternatives a les mateixes tasques
 i es documenten la configuració, les mètriques i la decisió que
 explica una diferència quan la traça ho permet. Els casos manuals
 serveixen per verificar la correcció abans d’interpretar
