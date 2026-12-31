@@ -1,0 +1,207 @@
+\section{Interfície, interpretació i desplegament}
+\label{sec:interficie-desplegament}
+
+\subsection{Entrada a la plataforma}
+
+QueueScope ofereix tres punts d’entrada al recorregut. Des de la
+portada es pot crear un escenari, recuperar-ne un de desat o anar a
+l’ajuda. L’ajuda explica les polítiques i les unitats de les mètriques
+amb exemples breus. També es pot començar amb un exemple guiat que
+crea un escenari de tres tasques i un sol procés de treball, preparat
+per comparar FIFO i prioritat estricta.
+
+La demostració de la portada, que es veu a la
+figura~\ref{fig:interficie-portada}, té una finalitat il·lustrativa.
+Mostra quatre tasques i dues estacions per introduir què passa quan
+queda un procés lliure. Es pot alternar entre FIFO i prioritat
+estricta per veure quina tasca surt primer de la cua. La demostració
+fa servir una seqüència fixa. L’exemple guiat, en canvi, crea un
+escenari que es pot obrir i executar. Les comparacions de la
+plataforma es calculen a partir de l’escenari triat.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.94\linewidth]{figures/interficie-portada.png}
+  \caption{Portada de QueueScope amb la demostració il·lustrativa i els accessos al recorregut principal.}
+  \label{fig:interficie-portada}
+\end{figure}
+\FloatBarrier
+
+\Needspace{0.25\textheight}
+\subsection{Preparació de l’escenari i tria de polítiques}
+
+El formulari agrupa els paràmetres de generació. S’hi indiquen el
+nombre de tasques, la capacitat disponible, la llavor i els rangs
+d’arribada, durada i prioritat. La previsualització mostra les
+tasques concretes que en resulten, amb els instants en ticks i la
+prioritat inicial de cadascuna. Això permet detectar, per exemple,
+que diverses tasques arriben alhora abans de desar l’escenari.
+
+A la figura~\ref{fig:interficie-previsualitzacio} es veu una
+càrrega de cinc tasques amb dos processos de treball i la llavor
+12345. En desar l’escenari, s’obre la seva fitxa. Des d’allà es pot
+tornar a revisar la càrrega i triar dues o tres polítiques abans
+d’executar la comparació. Si se selecciona l’envelliment, el
+formulari permet indicar-ne l’interval. La fitxa manté a la vista
+les tasques i els processos disponibles mentre es prepara la
+comparació.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/interficie-previsualitzacio.png}
+  \caption{Previsualització d’una càrrega generada abans de desar l’escenari.}
+  \label{fig:interficie-previsualitzacio}
+\end{figure}
+\FloatBarrier
+
+\subsection{Lectura de les mètriques}
+
+La pàgina de la comparació recupera els resultats per identificador
+i els presenta en tres parts, amb accessos directes a la capçalera.
+«Resum» permet consultar les xifres de cada política. «Anàlisi»
+representa les diferències amb gràfics i taules. «Recorregut»
+permet seguir les decisions i situar-les al rellotge virtual.
+Aquesta disposició permet consultar primer els totals i baixar al
+detall quan una diferència necessita explicació.
+
+La taula de resum de la figura~\ref{fig:interficie-resum} mostra
+el nombre de tasques completades, els estadístics d’espera, el
+ritme de processament i la utilització. El ritme s’indica en
+tasques per tick i la utilització es presenta en percentatge.
+La interfície arrodoneix els nombres per mostrar-los i indica
+«No definit» quan una mesura no es pot calcular. Si una tasca
+comença tan bon punt arriba, en canvi, l’espera es mostra com a
+zero ticks.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/interficie-resum.png}
+  \caption{Resum del cas de tres tasques, amb FIFO i prioritat estricta.}
+  \label{fig:interficie-resum}
+\end{figure}
+\FloatBarrier
+
+En aquest cas, les dues polítiques completen tres tasques i
+ocupen el procés durant tot el tram simulat. La diferència es
+veu en els temps d’espera. El gràfic de la
+figura~\ref{fig:interficie-analisi} posa de costat la mitjana, el
+percentil 95 i el màxim. La taula situada sota el gràfic permet
+consultar els valors numèrics. Amb tres tasques, el percentil 95
+coincideix amb el màxim, tal com s’explica a
+l’apartat~\ref{subsec:implementacio-metriques}. És una dada del
+cas que s’està consultant.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/interficie-analisi.png}
+  \caption{Gràfic de l’espera per política i taula amb els valors corresponents.}
+  \label{fig:interficie-analisi}
+\end{figure}
+\FloatBarrier
+
+El bloc d’anàlisi també mostra l’espera per prioritat inicial i
+el nombre de tasques de cada grup. Això permet comprovar qui
+ha esperat més quan canvia la regla. La capçalera destaca els
+valors extrems del percentil 95 si es poden comparar i indica
+quan coincideixen. Els noms de les polítiques, les unitats i
+les taules donen una referència de lectura complementària als
+colors.
+\FloatBarrier
+
+\subsection{Seguiment d’una decisió i línia temporal}
+
+La secció «Recorregut» disposa d’un selector de política i d’un
+reproductor. Es pot avançar un esdeveniment cada vegada,
+reproduir la seqüència, aturar-la o reiniciar-la. Cada pas segueix
+l’ordre de la traça. En conseqüència, es poden veure dos fets del
+mateix tick en passos diferents. El canvi de política torna la
+vista al començament de l’execució seleccionada i actualitza
+conjuntament la maqueta i la línia temporal.
+
+La figura~\ref{fig:interficie-traca} mostra el sisè esdeveniment
+de l’execució FIFO del cas del capítol 5. Al tick 4, la
+plataforma indica que \texttt{task-b} s’ha assignat a
+\texttt{worker-1} i mostra les dues candidates. La tria s’explica
+per l’ordre d’entrada perquè les candidates tenen el mateix
+instant d’arribada. A la maqueta, \texttt{task-a} és a la
+sortida, \texttt{task-b} és en servei i \texttt{task-c} continua
+a la cua.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.91\linewidth]{figures/interficie-traca.png}
+  \caption{Reproducció del despatx FIFO al tick 4, amb el motiu de la tria i les tasques candidates.}
+  \label{fig:interficie-traca}
+\end{figure}
+
+\Needspace{0.22\textheight}
+La maqueta està dibuixada amb SVG, un format de gràfics
+vectorials. Una projecció isomètrica situa la cinta, les
+estacions i les caixes dins d’una mateixa perspectiva. Motion,
+la biblioteca d’animació, interpola les posicions entre
+esdeveniments i coordina el moviment de la cinta amb els
+canvis de posició. Els controls i el resum textual es mantenen
+fora del dibuix i permeten llegir els identificadors i els
+estats. La velocitat de reproducció canvia quant triga la
+presentació, mentre que les mètriques conserven els ticks que
+ha calculat el motor.
+
+La línia temporal de la figura~\ref{fig:interficie-linia-temporal}
+agrupa les tasques per procés de treball i diferencia el temps
+d’espera del temps de servei. El cursor assenyala el tick de
+l’esdeveniment actiu i la fila de la tasca es destaca. Quan
+s’avança entre esdeveniments del mateix tick, pot canviar la
+tasca destacada sense que es mogui el cursor.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/interficie-linia-temporal.png}
+  \caption{Línia temporal sincronitzada amb l’esdeveniment de despatx de la figura \ref{fig:interficie-traca}.}
+  \label{fig:interficie-linia-temporal}
+\end{figure}
+
+La vista respecta la preferència de moviment reduït del
+navegador. En aquesta modalitat, el canvi de posició és
+immediat i es mantenen els passos manuals i els estats
+textuals. Quan una comparació antiga no té traça, la pàgina
+ho indica i conserva la línia temporal construïda amb els
+instants de cada tasca. La consulta continua oferint les
+mètriques i els resultats individuals que es van desar.
+\FloatBarrier
+
+\Needspace{0.45\textheight}
+\subsection{Comprovació de la interfície i estat del desplegament}
+
+Les captures d’aquest capítol corresponen a la interfície
+compilada a partir del codi de la referència \texttt{b8e4e65}.
+Per obtenir-les, es va executar la web en un navegador
+d’escriptori amb un servei local de prova que responia amb
+el motor de simulació i conservava els resultats en memòria.
+Es va previsualitzar i desar una càrrega generada. En un
+segon escenari, el del cas del capítol 5, es va crear la
+comparació, es va seguir la traça fins al despatx de
+\texttt{task-b} i es va reobrir la pàgina del resultat.
+Aquesta comprovació documenta el comportament de la
+interfície en un entorn controlat.
+
+L’entorn local complet arrenca PostgreSQL amb Docker
+Compose i executa l’API i la web com a processos separats.
+L’API es connecta a la base de dades local. El navegador
+envia les peticions a l’adreça de l’API que s’ha configurat
+per a l’aplicació web. El repositori
+descriu l’ordre de preparació de l’entorn, que inclou la
+instal·lació de les dependències, la compilació dels paquets
+compartits i l’aplicació de les migracions abans d’iniciar
+l’API.
+
+La configuració pública distribueix la web a Vercel, l’API a
+Render i la base de dades a Neon, segons la
+figura~\ref{fig:arquitectura-desplegament}. El seguiment
+anterior documenta que la web va carregar el
+llistat d’escenaris a través de l’API pública. També consta
+la correcció de la configuració de l’origen des del qual es
+permeten les peticions. Queda pendent identificar el commit
+que hi ha desplegat i tornar a fer el recorregut complet en
+aquest entorn, des de la creació fins a la reobertura d’una
+comparació. El capítol 7 recull les verificacions d’execució
+i l’avaluació de les polítiques.
