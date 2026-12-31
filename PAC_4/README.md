@@ -58,7 +58,7 @@ $maquetaWord = [scriptblock]::Create((Get-Content -Raw -Encoding utf8 -LiteralPa
 
 L’última ordre aplica les convencions de la mostra en Word, actualitza l’índex, comprova l’edició i exporta un PDF de control. El PDF per al lliurament es genera amb XeLaTeX. Tots dos PDF de la mostra ocupen tres pàgines A4. La prova addicional de conversió de la PAC2 conserva les dues taules de quatre columnes i les 16 entrades bibliogràfiques al DOCX. La maquetació de les taules amples, la numeració de cites múltiples i les figures amb peus llargs requereixen revisió amb el document acumulat.
 
-La figura de les fites del capítol 3 es pot regenerar des de `PAC_4` amb `python figures/planificacio-pac3.py` i Pillow. El registre E09 indica els commits de producte que sustenten les dates.
+La figura de planificació del capítol 3 es pot regenerar des de `PAC_4` amb `python figures/planificacio-pac3.py` i Pillow. El registre E09 recull les fonts dels períodes representats.
 
 ## Seguiment
 

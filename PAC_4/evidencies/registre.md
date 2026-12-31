@@ -12,16 +12,16 @@ La referència de producte proposada és `b8e4e65394a219ec5d408ae1691db5f84c69b9
 | E06 | Fase 0 | Generar el PDF de referència i un DOCX editable | `PAC_4/main.tex` i fonts PAC2 | Compilar amb XeLaTeX, convertir amb Pandoc 3.15, obrir i editar en Word 16, actualitzar l’índex i exportar un PDF de control | Tres pàgines A4 en cada PDF. El DOCX conté l’índex, quatre objectes matemàtics, una taula, una figura i les referències creuades. La conversió addicional de la PAC2 conserva dues taules de quatre columnes i 16 referències. | Reproduïda | La maquetació final i la correspondència de les cites es revisaran amb més capítols. |
 | E07 | 1 | Delimitar la funcionalitat descrita a la introducció | `README.md`, `docs/architecture/web-interface.md`, `docs/architecture/workload-generation-and-metrics.md` i `apps/api/src/comparisons/comparisons.service.ts`, producte `b8e4e65` | Contrastar la documentació amb el servei de comparacions i el diff entre el commit de producte i la còpia local | El servei obté una instantània i passa les mateixes dades a les polítiques triades. El dossier recull una comprovació anterior de desament i recuperació amb PostgreSQL local. | Històrica | La comprovació de punta a punta i del desplegament es tornarà a fer al capítol 7. |
 | E08 | 2 | Integrar l’estat de l’art i les seves citacions | `PAC_2/sections/`, `PAC_2/bibliography/references.bib`, documentació oficial de les eines i fonts acadèmiques citades | Contrastar les afirmacions sobre eines i els antecedents, compilar el PDF acumulat i comprovar l’estructura del DOCX convertit | Sis pàgines de capítol, dues taules comparatives i 18 entrades a la bibliografia comuna. El DOCX conserva les quatre columnes de cada taula. | Reproduïda | La maquetació i la portada del DOCX es revisaran en el lliurable complet. |
-| E09 | 3 | Reconstruir les fites d’integració de la PAC3 | `../queuescope-tfm`, historial de `main` fins a `b8e4e65`, i `SEGUIMIENTO_TECNICO.md` | Consultar `git log --first-parent --reverse --format="%h %cI %s" b8e4e65` i contrastar els blocs amb el seguiment | Sis blocs datats entre el 12 de novembre i el 30 de desembre de 2026. La figura es genera amb `PAC_4/figures/planificacio-pac3.py`. | Reproduïda | Les dates corresponen a integracions al repositori i no quantifiquen el temps dedicat. |
+| E09 | 3 | Reconstruir l’evolució del prototip per períodes | `PAC_2/sections/05-simulacio.tex`, historial de `../queuescope-tfm` fins a `b8e4e65` i `SEGUIMIENTO_TECNICO.md` | Revisar el marc de la PAC2 i contrastar els períodes amb el seguiment i l’historial de la branca principal | La PAC2 fixa el marc de verificació amb traces i documentació d’experiments. La figura situa la traça i el dossier a partir d’inicis de desembre, amb els refinaments i el traspàs tècnic a finals de mes. | Reproduïda | Els períodes són aproximats. Els commits situen fites observables i l’inici de la preparació del dossier es basa en l’aclariment de l’estudiant. |
 | E10 | 3 i 7 | Vincular requisits amb l’evidència de verificació disponible | `IMPLEMENTATION_WORKFLOW.md`, `SEGUIMIENTO_TECNICO.md`, `packages/contracts/src/schemas.ts`, `apps/api/src/comparisons/comparisons.service.ts` i `.github/workflows/ci.yml`, producte `b8e4e65` | Contrastar els criteris de sortida de fase amb les validacions del codi, la configuració de qualitat i les proves documentades | El contracte admet dues o tres polítiques diferents i el servei les executa sobre la mateixa instantània. El seguiment documenta recuperacions amb PostgreSQL local i identifica el doble de la prova HTTP automatitzada. | Històrica | Les proves referides s’hauran de reproduir al capítol 7. La configuració de GitHub Actions acredita els controls definits, no el resultat de cada execució. |
 
-### Fites utilitzades a la figura E09
+### Referències dels períodes de la figura E09
 
-| Bloc | Dates d’integració | Commits de producte |
+| Bloc | Període aproximat | Commits de producte |
 |---|---|---|
-| Base i contractes | 12 de novembre | `0c1511a`, `5a2193c` |
-| Motor, polítiques i mètriques | 18 de novembre | `d586329`, `aab4bea`, `7a139ef` |
-| Persistència i flux web | 23 i 24 de novembre | `ececc72`, `6755699` |
-| Visualització i experiència web | Del 24 de novembre al 6 de desembre | `bfc1598`, `21a6518`, `1f91d91`, `339dc40`, `bdbcb3f`, `167a4c1`, `bfb8bd2`, `70ace52` |
-| Preparació del desplegament | 2 de desembre | `81c606b` |
-| Traça i dossier tècnic | 29 i 30 de desembre | `68892de`, `1e08f11`, `b8e4e65` |
+| Base i contractes | Mitjan novembre | `0c1511a`, `5a2193c` |
+| Motor, polítiques i mètriques | Mitjan novembre | `d586329`, `aab4bea`, `7a139ef` |
+| Persistència i flux web | Finals de novembre | `ececc72`, `6755699` |
+| Visualització i experiència web | Finals de novembre i inicis de desembre | `bfc1598`, `21a6518`, `1f91d91`, `339dc40`, `bdbcb3f`, `167a4c1`, `bfb8bd2`, `70ace52` |
+| Preparació del desplegament | Inicis de desembre | `81c606b` |
+| Traça i dossier tècnic | D’inicis a finals de desembre, amb la PAC2 com a antecedent | `1f91d91`, `bfb8bd2`, `68892de`, `1e08f11`, `b8e4e65` |

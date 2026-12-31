@@ -173,41 +173,39 @@ obtingut en cadascun.
 \subsection{Planificació real i ajustos d’abast}
 \label{subsec:planificacio}
 
-La figura~\ref{fig:planificacio-pac3} reconstrueix les fites
-d’integració de la PAC3 a partir del registre de canvis de la
-branca principal del producte i del quadern tècnic. Les dates
-indiquen quan els blocs van entrar al repositori compartit.
-Els segments uneixen la primera i l’última fita del mateix bloc.
-La figura situa dependències i canvis de prioritat durant el
-desenvolupament.
+La figura~\ref{fig:planificacio-pac3} resumeix per períodes
+l’evolució del prototip. Les fases se solapen quan la feina en un
+component continua mentre ja es treballa en el següent. Aquesta
+visió ajuda a entendre com es va passar del motor al recorregut
+web complet i com es va preparar l’avaluació.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/planificacio-pac3.png}
-  \caption{Fites d’integració del prototip QueueScope, de novembre a desembre de 2026. Elaboració pròpia a partir de l’historial Git del producte.}
+  \caption{Evolució del prototip QueueScope per períodes, de novembre a desembre de 2026. Elaboració pròpia a partir del seguiment del projecte.}
   \label{fig:planificacio-pac3}
 \end{figure}
 \FloatBarrier
 
-El 12 de novembre es van integrar la base del repositori i els
-contractes de domini. El 18 de novembre s’hi van incorporar el
-motor FIFO, les polítiques addicionals i el generador amb les
-mètriques. La persistència i la interfície funcional es van
-integrar els dies 23 i 24 de novembre, respectivament. En aquest
-punt, el seguiment ja documenta el recorregut des de la creació
-d’un escenari fins a la reobertura d’una comparació amb els
-resultats desats.
+A mitjan novembre es van definir els contractes de domini i es
+va construir el motor FIFO. Sobre aquesta base es van afegir les
+altres polítiques, el generador i les mètriques. Cap a finals de
+novembre, la persistència i la interfície van permetre completar
+el recorregut web, des de la creació d’un escenari fins a la
+reobertura d’una comparació desada.
 
-Amb el flux bàsic disponible, es van afegir gràfics, la reproducció
-de les decisions i un exemple guiat. El 2 de desembre es va
-integrar també la configuració del desplegament i es va preparar
-la primera connexió pública. Fins al 6 de desembre es van
-reorganitzar els resultats i el codi de la interfície. Els dies 29
-i 30 de desembre es van integrar el dossier tècnic i els darrers
-ajustos de la reproducció de la traça. La preparació i la primera
-connexió pública consten al seguiment. La repetició del flux
-públic amb la versió de referència es manté com a comprovació
-pendent.
+Amb el flux bàsic disponible, es van incorporar els gràfics i
+l’exemple guiat. A principis de desembre també es va preparar el
+desplegament i es va comprovar una primera connexió pública.
+Queda pendent repetir el recorregut públic complet amb la versió
+de referència.
+
+La PAC2 ja havia plantejat l’ús de traces per verificar el motor
+i havia identificat quines dades calia conservar per documentar
+els experiments. Aquest marc va servir de base per treballar,
+des de principis de desembre, en la reproducció de les decisions
+i la preparació del dossier tècnic. Cap a finals de mes es van
+ajustar la reproducció i la documentació de les evidències.
 
 El generador es va limitar a rangs configurables i a una llavor.
 Això va permetre cobrir diferents condicions de càrrega amb un
