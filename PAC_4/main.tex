@@ -2,12 +2,15 @@
 
 \input{config/preambul}
 \input{config/portada}
+\input{config/capitols}
 
 \date{5 de gener de 2027}
 \hypersetup{pdftitle={QueueScope — Treball Final de Màster},pdfauthor={Andrés Pisco Granda}}
 
 \begin{document}
 \maketitle
+\input{config/agraiments}
+\clearpage
 \input{config/resums}
 \clearpage
 \tableofcontents
@@ -16,6 +19,7 @@
 \clearpage
 \listoftables
 \clearpage
+\pagestyle{capitols}
 
 \input{capitols/01-introduccio}
 \clearpage
@@ -36,5 +40,7 @@
 \input{capitols/09-conclusions-treball-futur}
 
 \clearpage
+\pagestyle{plain}
+\phantomsection
 \printbibliography[title={Bibliografia},heading=bibintoc]
 \end{document}

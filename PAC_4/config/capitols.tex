@@ -1,0 +1,23 @@
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+% L'article conserva la numeració i la jerarquia de les seccions.
+\titleformat{\section}[display]
+  {\normalfont\bfseries}
+  {\thispagestyle{plain}\vspace*{2.6cm}%
+   {\fontsize{19}{23}\selectfont Capítol~\thesection}}
+  {0.65cm}
+  {\fontsize{24}{29}\selectfont\raggedright}
+\titleformat{name=\section,numberless}[hang]
+  {\normalfont\Large\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{1cm}
+\titlespacing*{name=\section,numberless}{0pt}{0pt}{0.55cm}
+
+\setlength{\headheight}{14pt}
+\fancypagestyle{capitols}{%
+  \fancyhf{}%
+  \fancyhead[L]{\small\thepage}%
+  \fancyhead[R]{\small\itshape\leftmark}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+}
+\renewcommand{\sectionmark}[1]{\markboth{Capítol~\thesection.\ #1}{}}

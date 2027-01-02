@@ -10,7 +10,9 @@ La mostra utilitza paper A4, Arial d’11 punts, interlineat d’1,5 i marges de
 
 La portada de la memòria pren com a referència la composició centrada de l’exemple de Pablo Fernández Fernández. El logotip prové de la capçalera de la UOC utilitzada a la PAC2. La portada fa constar el termini confirmat com a data de lliurament. Qualsevol avís de llicència es fixarà al tancament, quan se’n confirmi l’abast.
 
-Els preliminars segueixen l’ordre de l’exemple de Pablo Fernández Fernández: portada, resum en català i abstract en anglès, índex general, índex de figures i índex de taules. El resum i l’abstract comparteixen pàgina al PDF. Els índexs de figures i taules es generen a partir dels peus de la memòria.
+Els preliminars s’obren amb la portada, els agraïments i el resum en català amb l’abstract en anglès. A continuació hi ha l’índex general i els índexs de figures i taules, que es generen a partir dels peus de la memòria.
+
+La pàgina d’agraïments i l’obertura dels capítols prenen com a referència el TFG d’Andrés Pisco Granda. Els capítols s’obren amb el número i el títol en línies separades, seguits del text del capítol. Les pàgines interiors porten una capçalera amb el número de pàgina, el número i el títol del capítol, i una línia horitzontal.
 
 ## Índex proposat
 
@@ -69,10 +71,12 @@ pandoc main.tex -f latex -t docx+native_numbering --toc --lof --lot --number-sec
   --bibliography=bibliografia/referencies.bib --csl=bibliografia/elsevier-vancouver.csl `
   --metadata=lang:ca --metadata='abstract-title:Resum' --metadata='toc-title:Índex' `
   --metadata='lof-title:Índex de figures' --metadata='lot-title:Índex de taules' `
-  --metadata='reference-section-title:Bibliografia' -o out/revisio-preliminars.docx
+  --metadata='reference-section-title:Bibliografia' -o out/revisio-maquetacio.docx
+$maquetaWord = [scriptblock]::Create((Get-Content -Raw -Encoding utf8 -LiteralPath exportacio/maqueta-memoria.ps1))
+& $maquetaWord -Docx out/revisio-maquetacio.docx -PdfDeControl out/control-word-maquetacio.pdf
 ```
 
-Obriu el DOCX en Word i actualitzeu els camps dels tres índexs perquè mostrin les entrades i la paginació del document editable.
+L’última ordre col·loca els agraïments abans del resum, aplica les obertures i capçaleres i actualitza els tres índexs en Word. El PDF de control permet revisar la paginació del format editable. El PDF de referència es continua compilant amb XeLaTeX.
 
 Els quatre esquemes del capítol 4 es poden regenerar des de `PAC_4` amb `python figures/arquitectura.py` i Pillow. E11 i E12 en recullen les fonts al repositori de producte.
 
@@ -90,7 +94,7 @@ Els quatre esquemes del capítol 4 es poden regenerar des de `PAC_4` amb `python
 | 7. Verificació, avaluació i resultats | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-7.docx`, E17–E20 | Autoritzat el pas al capítol següent | `6e08239` | Reprendre els resultats a les conclusions |
 | 8. Comportament ètic i global i limitacions | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-8.docx`, E21 i E22 | Revisat el paràgraf inicial i autoritzat el capítol següent | `33237c9` | Contrastar la còpia consultada de la guia CCEG amb el fitxer de l’aula |
 | 9. Conclusions i treball futur | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-9.docx` i E23 | | `4d4ff53` | Revisar les referències creuades al tancament |
-| Preliminars | En revisió | `main` | `out/main.pdf`, `out/revisio-preliminars.docx` | Sol·licitats l’abstract i els índexs de figures i taules | | Revisar el resum bilingüe i actualitzar els índexs al tancament |
+| Preliminars i maquetació | En revisió | `main` | `out/main.pdf`, `out/revisio-maquetacio.docx` | Afegits els agraïments i el format d’obertura i capçalera dels capítols segons el TFG d’Andrés | `197f14d` (resum i índexs) | Revisar el text dels agraïments i la paginació al tancament |
 | Memòria DOCX | Pendent | Pendent | | | | Actualitzar camps i revisar en Word |
 | Memòria PDF | Pendent | Pendent | | | | Compilar i comprovar el recompte final |
 | Presentació PPTX | Pendent | Pendent | | | | Preparar la defensa amb dades verificades |
