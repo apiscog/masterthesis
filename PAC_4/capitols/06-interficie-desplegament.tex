@@ -171,14 +171,13 @@ mètriques i els resultats individuals que es van desar.
 \FloatBarrier
 
 \Needspace{0.45\textheight}
-\subsection{Publicació de la web i comprovacions del desplegament}
-\label{subsec:comprovacio-interficie-desplegament}
+\subsection{Publicació de QueueScope}
 
 La web pública de QueueScope és a \url{https://queuescope-tfm.vercel.app/}.
-Vercel és el servei que
-prepara i allotja els fitxers de la interfície. El navegador els
-descarrega quan s’obre l’adreça i es comunica amb l’API de Render per
-consultar escenaris o executar una comparació.
+Vercel prepara i allotja els fitxers de la interfície. El navegador
+els descarrega quan s’obre l’adreça i, a través d’aquesta interfície,
+es comunica amb l’API de Render per consultar escenaris o executar
+una comparació.
 
 Per publicar la interfície, el projecte de Vercel es vincula al
 repositori de GitHub. Així, Vercel pot preparar una nova versió web
@@ -192,6 +191,34 @@ personals no comercials dins dels límits del pla. El servei assigna
 una adreça sota \texttt{vercel.app} que es pot compartir directament,
 de manera que per publicar el prototip no ha calgut registrar un domini
 propi \parencite{vercelHobby,vercelDomains}.
+
+\textbf{Render i l’execució de les comparacions.}
+Quan es demana una comparació, el navegador envia la petició a
+l’API allotjada a Render. L’API executa el motor de simulació, desa
+els resultats i els retorna a la web. Render pot preparar i engegar
+aquest servei a partir del codi del repositori GitHub i li assigna
+una adreça sota \texttt{onrender.com} \parencite{renderWebServices}.
+L’adreça es configura a la web perquè el navegador sàpiga on enviar
+les peticions. El fitxer \texttt{render.yaml} preveu el pla gratuït
+per al prototip. En aquest pla, el servei es pot aturar després
+d’un període d’inactivitat i la primera petició pot trigar més
+mentre es torna a engegar \parencite{renderFree}.
+
+\textbf{Neon i el desament dels resultats.}
+Neon allotja i gestiona la base de dades PostgreSQL al núvol.
+PostgreSQL organitza les dades en taules relacionades i fa servir
+SQL com a llenguatge de consulta. Quan es torna a obrir l’enllaç
+d’una comparació, l’API recupera de la base de dades l’escenari i
+els resultats desats. Neon proporciona les dades de connexió, que
+es configuren a Render perquè l’API hi pugui accedir amb Prisma.
+Per a les operacions habituals, l’API fa servir un grup de
+connexions reutilitzables. Prisma fa servir una connexió directa
+per aplicar els canvis a l’estructura de les taules
+\parencite{neonConnect}.
+
+\Needspace{0.47\textheight}
+\subsection{Comprovacions del desplegament}
+\label{subsec:comprovacio-interficie-desplegament}
 
 Per obtenir les captures, es va engegar la web en un ordinador de
 desenvolupament i es va obrir en un navegador d’escriptori. En
