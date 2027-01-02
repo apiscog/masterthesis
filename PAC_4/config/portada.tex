@@ -1,5 +1,5 @@
 \makeatletter
-\renewcommand{\maketitle}{%
+\AtBeginDocument{\renewcommand{\maketitle}{%
   \newgeometry{top=1.4cm,bottom=2.6cm,left=2.6cm,right=2.6cm}%
   \begin{titlepage}
     \centering
@@ -27,5 +27,5 @@
     \@date\par
   \end{titlepage}
   \restoregeometry
-}
+}}
 \makeatother

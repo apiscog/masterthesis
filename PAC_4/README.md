@@ -10,6 +10,8 @@ La mostra utilitza paper A4, Arial d’11 punts, interlineat d’1,5 i marges de
 
 La portada de la memòria pren com a referència la composició centrada de l’exemple de Pablo Fernández Fernández. El logotip prové de la capçalera de la UOC utilitzada a la PAC2. La portada fa constar el termini confirmat com a data de lliurament. Qualsevol avís de llicència es fixarà al tancament, quan se’n confirmi l’abast.
 
+Els preliminars segueixen l’ordre de l’exemple de Pablo Fernández Fernández: portada, resum en català i abstract en anglès, índex general, índex de figures i índex de taules. El resum i l’abstract comparteixen pàgina al PDF. Els índexs de figures i taules es generen a partir dels peus de la memòria.
+
 ## Índex proposat
 
 | Bloc | Pàgines previstes | Contingut |
@@ -60,6 +62,18 @@ L’última ordre aplica les convencions de la mostra en Word, actualitza l’í
 
 La figura de planificació del capítol 3 es pot regenerar des de `PAC_4` amb `python figures/planificacio-pac3.py` i Pillow. El registre E09 recull les fonts dels períodes representats.
 
+Per convertir la memòria acumulada amb els tres índexs, executeu des de `PAC_4`:
+
+```powershell
+pandoc main.tex -f latex -t docx+native_numbering --toc --lof --lot --number-sections --citeproc `
+  --bibliography=bibliografia/referencies.bib --csl=bibliografia/elsevier-vancouver.csl `
+  --metadata=lang:ca --metadata='abstract-title:Resum' --metadata='toc-title:Índex' `
+  --metadata='lof-title:Índex de figures' --metadata='lot-title:Índex de taules' `
+  --metadata='reference-section-title:Bibliografia' -o out/revisio-preliminars.docx
+```
+
+Obriu el DOCX en Word i actualitzeu els camps dels tres índexs perquè mostrin les entrades i la paginació del document editable.
+
 Els quatre esquemes del capítol 4 es poden regenerar des de `PAC_4` amb `python figures/arquitectura.py` i Pillow. E11 i E12 en recullen les fonts al repositori de producte.
 
 ## Seguiment
@@ -75,7 +89,8 @@ Els quatre esquemes del capítol 4 es poden regenerar des de `PAC_4` amb `python
 | 6. Interfície, interpretació i desplegament | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-6.docx`, E05, E12 i E16 | Aclarit com es van obtenir les captures. Autoritzat el pas al capítol següent. | `be50f2f`, `c31caac` | Reprendre les comprovacions al capítol 7 |
 | 7. Verificació, avaluació i resultats | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-7.docx`, E17–E20 | Autoritzat el pas al capítol següent | `6e08239` | Reprendre els resultats a les conclusions |
 | 8. Comportament ètic i global i limitacions | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-8.docx`, E21 i E22 | Revisat el paràgraf inicial i autoritzat el capítol següent | `33237c9` | Contrastar la còpia consultada de la guia CCEG amb el fitxer de l’aula |
-| 9. Conclusions i treball futur | En revisió | `main` | `out/main.pdf`, `out/revisio-capitol-9.docx` i E23 | | | Revisar la valoració dels objectius i les línies de treball futur |
+| 9. Conclusions i treball futur | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-9.docx` i E23 | | `4d4ff53` | Revisar les referències creuades al tancament |
+| Preliminars | En revisió | `main` | `out/main.pdf`, `out/revisio-preliminars.docx` | Sol·licitats l’abstract i els índexs de figures i taules | | Revisar el resum bilingüe i actualitzar els índexs al tancament |
 | Memòria DOCX | Pendent | Pendent | | | | Actualitzar camps i revisar en Word |
 | Memòria PDF | Pendent | Pendent | | | | Compilar i comprovar el recompte final |
 | Presentació PPTX | Pendent | Pendent | | | | Preparar la defensa amb dades verificades |

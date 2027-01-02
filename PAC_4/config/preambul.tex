@@ -1,6 +1,6 @@
 \usepackage{fontspec}
 \setmainfont{Arial}
-\usepackage[catalan]{babel}
+\usepackage[english,catalan]{babel}
 \usepackage{csquotes}
 \DeclareQuoteAlias{spanish}{catalan}
 \usepackage[a4paper,margin=2.6cm]{geometry}
@@ -19,7 +19,13 @@
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.5em}
-\addto\captionscatalan{\renewcommand{\tablename}{Taula}}
+\addto\captionscatalan{%
+  \renewcommand{\abstractname}{Resum}%
+  \renewcommand{\tablename}{Taula}%
+  \renewcommand{\listfigurename}{Índex de figures}%
+  \renewcommand{\listtablename}{Índex de taules}%
+}
+\AtBeginDocument{\renewenvironment{abstract}{\section*{\abstractname}}{\par}}
 \AtBeginBibliography{\raggedright}
 
 \title{Disseny i desenvolupament d’una plataforma web per simular i comparar polítiques de planificació de tasques asíncrones en sistemes backend}

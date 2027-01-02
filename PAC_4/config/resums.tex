@@ -1,0 +1,47 @@
+\begin{abstract}
+Quan diverses tasques asíncrones competeixen per una capacitat limitada,
+la política de planificació determina quines comencen abans i com es
+reparteix l’espera. Aquest treball presenta QueueScope, una plataforma
+web que permet generar càrregues sintètiques reproduïbles, comparar
+FIFO (ordre d’arribada), prioritat estricta i prioritat amb envelliment,
+i consultar les mètriques i la traça de cada execució.
+
+El motor s’ha verificat amb casos de resultat conegut i la persistència
+s’ha comprovat amb PostgreSQL en un entorn local. L’avaluació compara
+les tres polítiques sobre dues càrregues de tres tasques i una de
+48 tasques amb tres processos de treball. En aquesta darrera càrrega,
+FIFO obté l’espera mitjana més baixa. La prioritat estricta completa el
+conjunt en un tram virtual més curt, amb més espera per a les tasques de
+menor prioritat inicial. L’envelliment redueix l’espera d’aquest grup
+respecte de la prioritat estricta. Aquests resultats mostren que cal
+considerar l’espera per grup juntament amb les mètriques globals.
+
+\textbf{Paraules clau:} planificació de tasques, simulació
+d’esdeveniments discrets, cues de treball, prioritat, reproduïbilitat.
+
+\bigskip
+{\Large\textbf{Abstract}}
+
+\begin{otherlanguage}{english}
+When asynchronous tasks compete for limited processing capacity, the
+scheduling policy determines which tasks start first and how waiting
+time is distributed. This thesis presents QueueScope, a web platform
+for generating reproducible synthetic workloads, comparing first in,
+first out (FIFO), strict priority, and priority with aging, and
+inspecting the metrics and event trace for each run.
+
+The simulation engine was checked against cases with known outcomes,
+and data persistence was verified in a local PostgreSQL environment.
+The evaluation compares the three policies using two three-task
+workloads and a 48-task workload with three workers. In the larger
+workload, FIFO achieved the lowest mean waiting time. Strict priority
+completed the workload in less simulated time, while tasks with the
+lowest initial priority waited longer. Aging reduced waiting time
+for this group compared with strict priority. These results show why
+overall metrics should be read alongside waiting times by priority
+group.
+
+\textbf{Keywords:} task scheduling, discrete-event simulation, task
+queues, priority, reproducibility.
+\end{otherlanguage}
+\end{abstract}
