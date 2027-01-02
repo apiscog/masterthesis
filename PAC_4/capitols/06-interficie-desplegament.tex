@@ -171,11 +171,27 @@ mètriques i els resultats individuals que es van desar.
 \FloatBarrier
 
 \Needspace{0.45\textheight}
-\subsection{Comprovació de la interfície i estat del desplegament}
+\subsection{Publicació de la web i comprovacions del desplegament}
 \label{subsec:comprovacio-interficie-desplegament}
 
-L’apartat~\ref{subsec:arquitectura-desplegament} descriu la integració
-contínua i la preparació del desplegament.
+La web pública de QueueScope és a \url{https://queuescope-tfm.vercel.app/}.
+Vercel és el servei que
+prepara i allotja els fitxers de la interfície. El navegador els
+descarrega quan s’obre l’adreça i es comunica amb l’API de Render per
+consultar escenaris o executar una comparació.
+
+Per publicar la interfície, el projecte de Vercel es vincula al
+repositori de GitHub. Així, Vercel pot preparar una nova versió web
+quan s’actualitza la branca de publicació \parencite{vercelGitHub}.
+En el cas de QueueScope, el fitxer \texttt{vercel.json} indica els passos
+de compilació i la carpeta on es generen els fitxers que es publiquen.
+L’apartat~\ref{subsec:arquitectura-desplegament} detalla aquests passos.
+
+El pla Hobby de Vercel permet allotjar gratuïtament projectes
+personals no comercials dins dels límits del pla. El servei assigna
+una adreça sota \texttt{vercel.app} que es pot compartir directament,
+de manera que per publicar el prototip no ha calgut registrar un domini
+propi \parencite{vercelHobby,vercelDomains}.
 
 Per obtenir les captures, es va engegar la web en un ordinador de
 desenvolupament i es va obrir en un navegador d’escriptori. En
@@ -195,11 +211,10 @@ instruccions d’arrencada del repositori detallen com instal·lar
 les dependències, compilar els paquets compartits i aplicar
 les migracions abans d’engegar l’API.
 
-En una primera comprovació del desplegament públic, la web de
-Vercel va carregar el llistat d’escenaris a través de l’API de
-Render. Perquè la web es pogués comunicar amb l’API, es va
-configurar el servidor perquè acceptés peticions del domini
-públic de la web. Queda pendent confirmar quina versió s’ha
-publicat i comprovar que s’hi pot crear i tornar a obrir una
-comparació. El capítol 7 recull les verificacions d’execució i
-l’avaluació de les polítiques.
+En la primera posada en marxa, la web de Vercel va carregar el llistat
+d’escenaris a través de l’API de Render després de configurar-hi l’origen
+públic de la web. En una comprovació posterior de l’adreça, Vercel ha
+retornat la pàgina inicial de QueueScope. Queda pendent confirmar
+la versió publicada i verificar que es pot crear i tornar a obrir
+una comparació en aquest entorn. El capítol 7 recull les verificacions
+d’execució i l’avaluació de les polítiques.
