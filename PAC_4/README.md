@@ -28,7 +28,7 @@ La pàgina d’agraïments i l’obertura dels capítols prenen com a referènci
 | 7. Verificació, avaluació i resultats | 10 | Proves de correcció, comparacions controlades i interpretació dels resultats |
 | 8. Comportament ètic i global i limitacions | 6 | Síntesi de les decisions i els límits sobre sostenibilitat, responsabilitat social, diversitat i accessibilitat |
 | 9. Conclusions i treball futur | 3 | Resposta a cada objectiu, valoració dels impactes i millores prioritzades |
-| Bibliografia i annexos | 9 | Referències, arrencada local, ús, paràmetres i proves ampliades |
+| Bibliografia i annexos | 9 | Referències, exemples JSON de l’API, arrencada local, ús, paràmetres i proves ampliades |
 
 El pressupost és de **81 pàgines totals, amb 66 de cos**. La primera versió del capítol 1 ocupa quatre pàgines. El capítol 2 disposa de fins a deu pàgines per incorporar el contingut validat i adaptar-lo a la maquetació de la memòria. La competència de comportament ètic i global es presenta a la introducció, es vincularà a les decisions i proves dels capítols tècnics i es reprendrà a les conclusions. Cal contrastar aquesta distribució amb la guia oficial de l’aula.
 
@@ -94,7 +94,8 @@ Els quatre esquemes del capítol 4 es poden regenerar des de `PAC_4` amb `python
 | 7. Verificació, avaluació i resultats | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-7.docx`, E17–E20 | Autoritzat el pas al capítol següent | `6e08239` | Reprendre els resultats a les conclusions |
 | 8. Comportament ètic i global i limitacions | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-8.docx`, E21 i E22 | Revisat el paràgraf inicial i autoritzat el capítol següent | `33237c9` | Contrastar la còpia consultada de la guia CCEG amb el fitxer de l’aula |
 | 9. Conclusions i treball futur | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-9.docx` i E23 | | `4d4ff53` | Revisar les referències creuades al tancament |
-| Preliminars i maquetació | En revisió | `main` | `out/main.pdf`, `out/revisio-maquetacio.docx` | Afegits els agraïments i el format d’obertura i capçalera dels capítols segons el TFG d’Andrés | `197f14d` (resum i índexs) | Revisar el text dels agraïments i la paginació al tancament |
+| Preliminars i maquetació | Integrat | `main` | `out/main.pdf`, `out/revisio-maquetacio.docx` | Afegits els agraïments i el format d’obertura i capçalera dels capítols segons el TFG d’Andrés | `197f14d`, `e0c5a96` | Revisar la paginació al tancament |
+| Annex I. Exemples JSON de l’API | En revisió | `main` | `out/main.pdf`, `out/revisio-maquetacio.docx`, E18 i E27 | Enllaç des de l’apartat d’operacions de l’API | | Revisar els exemples i les referències |
 | Memòria DOCX | Pendent | Pendent | | | | Actualitzar camps i revisar en Word |
 | Memòria PDF | Pendent | Pendent | | | | Compilar i comprovar el recompte final |
 | Presentació PPTX | Pendent | Pendent | | | | Preparar la defensa amb dades verificades |

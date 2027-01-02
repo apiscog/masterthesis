@@ -8,6 +8,14 @@ $docxPath = (Resolve-Path -LiteralPath $Docx).Path
 $word = New-Object -ComObject Word.Application
 $document = $null
 
+function Move-DocumentBlockBefore($document, [int] $start, [int] $end, [int] $before) {
+    $originalEnd = $document.Content.End
+    $document.Range($before, $before).FormattedText =
+        $document.Range($start, $end).FormattedText
+    $shift = $document.Content.End - $originalEnd
+    $null = $document.Range(($start + $shift), ($end + $shift)).Delete()
+}
+
 try {
     $word.Visible = $false
     $word.DisplayAlerts = 0
@@ -41,11 +49,23 @@ try {
     $thanksEnd = $chapters[0].Paragraph.Range.Start
     $abstractStart = $abstract.Range.Start
     if ($abstractStart -ge $thanksStart) { throw 'El document ja ha estat maquetat.' }
-    $originalEnd = $document.Content.End
-    $document.Range($abstractStart, $abstractStart).FormattedText =
-        $document.Range($thanksStart, $thanksEnd).FormattedText
-    $shift = $document.Content.End - $originalEnd
-    $null = $document.Range(($thanksStart + $shift), ($thanksEnd + $shift)).Delete()
+    Move-DocumentBlockBefore $document $thanksStart $thanksEnd $abstractStart
+
+    $annexStart = $null
+    foreach ($paragraph in $document.Paragraphs) {
+        if ($paragraph.Style.NameLocal -ne $headingStyle) { continue }
+        $label = $paragraph.Range.Text.Trim()
+        if ($null -eq $annexStart -and $label -match '^Annex [IVXLCDM]+\.') {
+            $annexStart = $paragraph.Range.Start
+        }
+        if ($label -eq 'Bibliografia') {
+            if ($null -ne $annexStart) {
+                # Pandoc situa la bibliografia al final després d'aplicar les cites.
+                Move-DocumentBlockBefore $document $paragraph.Range.Start $document.Content.End $annexStart
+            }
+            break
+        }
+    }
 
     $sectionStarts = @()
     foreach ($paragraph in $document.Paragraphs) {
@@ -53,6 +73,9 @@ try {
         $label = $paragraph.Range.Text.Trim()
         if ($label -eq 'Bibliografia' -or $label -match $chapterPattern) {
             $sectionStarts += $paragraph.Range.Start
+        }
+        if ($label -match '^Annex [IVXLCDM]+\.') {
+            $paragraph.Format.PageBreakBefore = -1
         }
     }
     for ($index = $sectionStarts.Count - 1; $index -ge 0; $index--) {

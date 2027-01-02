@@ -1,0 +1,126 @@
+\phantomsection
+\section*{Annex I. Exemples JSON de l’API\label{annex:exemples-api}}
+\addcontentsline{toc}{section}{Annex I. Exemples JSON de l’API}
+
+Els exemples corresponen a les operacions de la
+taula~\ref{tab:arquitectura-api}. Es basen en les dades sintètiques de
+la prova local de l’apartat~\ref{subsec:verificacio-persistencia}.
+Les peticions \texttt{POST} inclouen un cos JSON. En les consultes
+\texttt{GET}, la ruta identifica el recurs i la petició s’envia sense cos.
+
+\paragraph*{Previsualitzar una càrrega generada}
+El cos de \texttt{POST /scenarios/preview} especifica la capacitat,
+els intervals dels valors i la llavor. La resposta \texttt{200}
+conté l’escenari generat, amb la llista de tasques i l’origen
+\texttt{generated}. Per conservar-lo, es pot enviar l’objecte
+retornat a \texttt{POST /scenarios}.
+
+\begin{verbatim}
+{
+  "id": "scenario-preview-pac4-reproduccio",
+  "name": "Càrrega sintètica de prova",
+  "createdAt": "2026-12-31T12:00:00.000Z",
+  "parameters": {
+    "taskCount": 5,
+    "workerCount": 2,
+    "arrivalTimeRange": { "minimum": 0, "maximum": 14 },
+    "serviceDurationRange": { "minimum": 1, "maximum": 8 },
+    "priorityRange": { "minimum": 1, "maximum": 4 },
+    "taskTypes": ["correu", "informe"],
+    "seed": 12345
+  }
+}
+\end{verbatim}
+
+\clearpage
+\paragraph*{Desar, llistar i consultar un escenari}
+\texttt{POST /scenarios} també accepta un escenari manual. El JSON
+següent és el cas de tres tasques que es desa per executar la
+comparació. Si el desament es completa, la resposta \texttt{201}
+retorna l’escenari desat.
+
+\begin{verbatim}
+{
+  "id": "scenario-comparison-pac4-reproduccio",
+  "name": "Escenari per comparar polítiques",
+  "timeUnit": "tick",
+  "workers": { "count": 1 },
+  "tasks": [
+    {
+      "id": "task-a", "sequence": 0, "type": "bloquejadora",
+      "arrivalTime": 0, "serviceDuration": 4, "initialPriority": 9
+    },
+    {
+      "id": "task-b", "sequence": 1, "type": "estandard",
+      "arrivalTime": 1, "serviceDuration": 3, "initialPriority": 1
+    },
+    {
+      "id": "task-c", "sequence": 2, "type": "urgent",
+      "arrivalTime": 1, "serviceDuration": 1, "initialPriority": 5
+    }
+  ],
+  "source": { "kind": "manual" },
+  "createdAt": "2026-11-23T10:00:00.000Z"
+}
+\end{verbatim}
+
+\texttt{GET /scenarios/\{id\}} retorna amb el codi \texttt{200}
+un objecte com el del bloc anterior, quan es fa servir el seu
+\texttt{id} a la ruta. \texttt{GET /scenarios} retorna amb
+\texttt{200} una llista d’objectes amb aquesta mateixa estructura,
+amb un element per cada escenari desat. Aquest fragment de la
+llista mostra només l’identificador del cas.
+
+\begin{verbatim}
+[
+  { "id": "scenario-comparison-pac4-reproduccio" }
+]
+\end{verbatim}
+
+\clearpage
+\paragraph*{Executar i recuperar una comparació}
+Un cop desat l’escenari manual, s’envia el seu identificador a
+\texttt{POST /comparisons} amb les polítiques. L’interval d’envelliment
+s’indica en ticks.
+
+\begin{verbatim}
+{
+  "scenarioId": "scenario-comparison-pac4-reproduccio",
+  "policies": [
+    { "id": "fifo" },
+    { "id": "strict-priority" },
+    { "id": "priority-aging", "agingInterval": 2 }
+  ]
+}
+\end{verbatim}
+
+La resposta \texttt{201} conté l’identificador de la comparació,
+la instantània de l’escenari i les execucions. Per recuperar el
+mateix resultat amb \texttt{200}, es fa servir el \texttt{comparisonId}
+retornat per l’API a la ruta \texttt{GET /comparisons/\{id\}}.
+El fragment següent mostra només alguns camps de la resposta local.
+La resposta completa inclou les mètriques, els resultats per tasca i
+la traça de cada execució.
+
+\begin{verbatim}
+{
+  "comparisonId": "c045ce6e-0008-49d0-842e-43b08cce6bca",
+  "scenarioSnapshot": {
+    "id": "scenario-comparison-pac4-reproduccio"
+  },
+  "runs": [
+    {
+      "policy": { "id": "fifo" },
+      "metrics": { "waitingTime": { "maximum": 6 } }
+    },
+    {
+      "policy": { "id": "strict-priority" },
+      "metrics": { "waitingTime": { "maximum": 4 } }
+    },
+    {
+      "policy": { "id": "priority-aging", "agingInterval": 2 },
+      "metrics": { "waitingTime": { "maximum": 4 } }
+    }
+  ]
+}
+\end{verbatim}
