@@ -74,8 +74,8 @@ Els quatre esquemes del capítol 4 es poden regenerar des de `PAC_4` amb `python
 | 5. Implementació del motor i del flux de comparació | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-5.docx`, E13–E15 | Afegit un exemple i emmarcat el pseudocodi | `fa8c6d3` | Reprendre les decisions del motor a l’avaluació |
 | 6. Interfície, interpretació i desplegament | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-6.docx`, E05, E12 i E16 | Aclarit com es van obtenir les captures. Autoritzat el pas al capítol següent. | `be50f2f`, `c31caac` | Reprendre les comprovacions al capítol 7 |
 | 7. Verificació, avaluació i resultats | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-7.docx`, E17–E20 | Autoritzat el pas al capítol següent | `6e08239` | Reprendre els resultats a les conclusions |
-| 8. Comportament ètic i global i limitacions | En revisió | `main` | `out/main.pdf`, `out/revisio-capitol-8.docx`, E21 i E22 | | | Revisar el capítol i contrastar la còpia consultada de la guia CCEG amb el fitxer de l’aula |
-| 9. Conclusions i treball futur | Pendent | Pendent | | | | Respondre els objectius amb les evidències |
+| 8. Comportament ètic i global i limitacions | Integrat | `main` | `out/main.pdf`, `out/revisio-capitol-8.docx`, E21 i E22 | Revisat el paràgraf inicial i autoritzat el capítol següent | `33237c9` | Contrastar la còpia consultada de la guia CCEG amb el fitxer de l’aula |
+| 9. Conclusions i treball futur | En revisió | `main` | `out/main.pdf`, `out/revisio-capitol-9.docx` i E23 | | | Revisar la valoració dels objectius i les línies de treball futur |
 | Memòria DOCX | Pendent | Pendent | | | | Actualitzar camps i revisar en Word |
 | Memòria PDF | Pendent | Pendent | | | | Compilar i comprovar el recompte final |
 | Presentació PPTX | Pendent | Pendent | | | | Preparar la defensa amb dades verificades |

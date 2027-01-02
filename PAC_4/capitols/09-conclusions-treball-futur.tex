@@ -1,0 +1,105 @@
+\section{Conclusions i treball futur}
+\label{sec:conclusions-treball-futur}
+
+QueueScope permet preparar una càrrega de tasques asíncrones, aplicar-hi
+diverses polítiques amb la mateixa capacitat i consultar què ha passat en
+cada execució. L’aportació principal és que es pot passar d’una diferència
+en una mètrica a les tasques que l’expliquen i, a través de la traça, a la
+decisió que les ha fet començar abans o després. Aquest recorregut permet
+comparar polítiques i explicitar quins criteris de servei es volen
+prioritzar.
+
+\subsection{Valoració dels objectius}
+
+\textbf{O1. Escenaris sintètics reproduïbles.} El prototip representa
+l’arribada, la durada, el tipus i la prioritat inicial de cada tasca,
+juntament amb el nombre de processos de treball. En l’avaluació s’ha
+generat dues vegades la càrrega de 48 tasques amb els mateixos
+paràmetres i la llavor 12345. En tots dos casos s’ha obtingut la mateixa
+llista ordenada. Això permet reprendre l’experiment amb les mateixes
+condicions i atribuir les diferències observades al canvi de política
+dins del model.
+
+\textbf{O2. Motor amb polítiques intercanviables.} El motor executa FIFO,
+prioritat estricta i prioritat amb envelliment sobre la mateixa entrada.
+En el cas FIFO resolt a mà, l’execució ha reproduït la traça i els
+resultats de referència (taula~\ref{tab:verificacio-fifo}). Els casos
+controlats també han permès comprovar una diferència entre les dues
+polítiques de prioritat. Quan una tasca acumula prou espera, la seva
+prioritat efectiva pot superar la d’una tasca que ha arribat més tard,
+tal com es veu a la taula~\ref{tab:avaluacio-envelliment}.
+
+\textbf{O3. Recorregut de comparació integrat a la web.} Amb la web
+engegada en local i un servei de prova s’ha previsualitzat i desat un
+escenari generat. Amb el cas de tres tasques s’ha executat una comparació,
+s’ha seguit una decisió de despatx amb la traça i se n’han tornat a obrir
+els resultats.
+En una prova separada de l’API amb PostgreSQL local, s’ha recuperat la
+comparació íntegra després de reiniciar l’API, amb l’escenari, les
+polítiques, els resultats i els esdeveniments. Queda pendent reproduir
+el recorregut complet en el desplegament públic.
+
+\textbf{O4. Avaluació amb experiments documentats.} Les tres polítiques
+han completat les mateixes tasques en cada experiment. A la càrrega de
+48 tasques, FIFO ha obtingut l’espera mitjana més baixa, 24,98 ticks.
+La prioritat estricta ha completat la càrrega en 75 ticks, dos abans que
+FIFO i que la política amb envelliment. En aquesta execució també ha
+registrat la utilització simulada més alta. Si es mira l’espera per grup,
+amb prioritat estricta les tasques de prioritat 1 han esperat 50 ticks de
+mitjana, davant dels 29,82 amb envelliment. En el grup de prioritat 4,
+l’espera mitjana ha passat de 7,13 a 21,88 ticks en aplicar l’envelliment
+(taula~\ref{tab:avaluacio-espera-prioritat}).
+
+Aquesta comparació mostra per què la mètrica de referència depèn de la
+pregunta. Si es vol completar el lot en menys temps, interessa el tram
+simulat. Si es vol evitar que un grup assumeixi bona part del retard,
+cal consultar les esperes per prioritat i els valors extrems. Els
+resultats permeten fer aquesta lectura en les càrregues estudiades,
+amb la capacitat i l’interval d’envelliment fixats a cada experiment.
+
+\subsection{Valoració del comportament ètic i global}
+
+Els experiments s’han pogut compartir i repetir amb dades sintètiques,
+sense exposar informació de clients o comandes reals. Presentar les
+esperes per prioritat ha fet visible el cost que pot assumir un grup de
+tasques quan se n’afavoreix un altre. El motiu de cada despatx aporta
+una explicació que es pot contrastar amb la traça.
+
+Amb el moviment reduït activat, s’ha comprovat que es pot avançar
+manualment per la traça i consultar l’estat en text. La verificació
+d’accessibilitat al llarg de tot el recorregut continua pendent.
+Pel que fa a la sostenibilitat, s’ha pogut examinar com s’aprofita una
+capacitat de treball fixa dins del model. L’impacte energètic del
+prototip requeriria mesures sobre el navegador, l’API i
+l’emmagatzematge.
+
+\subsection{Treball futur}
+
+\begin{enumerate}
+  \item \textbf{Verificar el desplegament públic.} Confirmar la versió
+  dels components i fer el recorregut complet des del navegador amb
+  dades sintètiques. Després de crear una comparació, tornar-la a obrir
+  en una sessió nova i comprovar que les mètriques i la traça
+  corresponen a l’execució desada.
+
+  \item \textbf{Ampliar l’avaluació de les polítiques.} Fer servir
+  diverses llavors, càrregues amb pics d’arribada i escenaris amb
+  capacitats diferents. Per a cada càrrega, provar diversos intervals
+  d’envelliment mantenint la mateixa entrada dins de cada comparació.
+  Així es podrà observar en quines condicions canvia el repartiment de
+  l’espera i amb quina regularitat es repeteix el comportament del
+  capítol~\ref{sec:verificacio-avaluacio}.
+
+  \item \textbf{Avaluar l’accés i la comprensió dels resultats.}
+  Comprovar el recorregut amb teclat i lector de pantalla. En proves
+  amb persones amb experiències tècniques diferents, proposar que
+  identifiquin el grup amb més espera i expliquin un despatx a partir
+  de la traça. Les dificultats observades permetrien orientar els
+  canvis a la interfície i als textos.
+\end{enumerate}
+
+El desenvolupament de QueueScope ha permès aplicar l’experiència en
+sistemes de backend en un entorn amb Node.js i TypeScript.
+Fixar les condicions, reproduir l’execució i
+comprovar quines tasques expliquen el canvi en les mètriques són passos
+que es poden traslladar a l’avaluació de sistemes de cues.
