@@ -1,0 +1,156 @@
+\section{Verificació, avaluació i resultats}
+\label{sec:verificacio-avaluacio}
+
+La verificació comprova que QueueScope respecta els contractes i conserva les dades que presenta. L’avaluació estudia l’ordre d’execució i els temps d’espera de cada política amb una càrrega comuna. La primera part combina proves automatitzades, un cas resolt a mà i una comprovació amb PostgreSQL. La segona compara les tres polítiques en dos casos petits i en una càrrega generada amb tres processos de treball.
+
+\subsection{Proves automatitzades i verificació manual}
+
+Les proves s’han repetit a partir d’una còpia neta del prototip amb Node.js 24 i les dependències fixades al projecte. En total s’han superat 111 proves. La taula~\ref{tab:verificacio-proves} indica què comprova cadascun dels quatre grups.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Proves automatitzades superades per component.}
+  \label{tab:verificacio-proves}
+  \begin{tabularx}{\textwidth}{@{}lrX@{}}
+    \toprule
+    Component & Proves & Exemples de comprovacions \\
+    \midrule
+    Contractes & 15 & Validació d’escenaris, paràmetres i combinacions de polítiques. \\
+    Motor & 60 & Arribades simultànies, tasques de durada zero, múltiples processos, desempats, reproducció de càrregues i mètriques. \\
+    API & 12 & Respostes HTTP i recorregut d’una comparació amb un doble de Prisma, el component d’accés a la base de dades. \\
+    Interfície web & 24 & Presentació de mètriques, estat de la reproducció i representació de la línia temporal. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\FloatBarrier
+
+Per contrastar el càlcul del motor amb un resultat conegut, s’ha fet servir un escenari FIFO amb un sol procés. La tasca A arriba al tick 0 i l’ocupa durant quatre ticks. B i C arriben al tick 1 i queden pendents. Quan A acaba, B es tria abans que C perquè ocupa una posició anterior a l’entrada. La taula~\ref{tab:verificacio-fifo} recull el càlcul. El resultat complet del motor, inclosa la traça, coincideix amb el resultat de referència del cas.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Cas manual FIFO. Tots els temps s’expressen en ticks.}
+  \label{tab:verificacio-fifo}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Tasca & Arribada & Durada & Inici & Final & Espera \\
+    \midrule
+    A & 0 & 4 & 0 & 4 & 0 \\
+    B & 1 & 2 & 4 & 6 & 3 \\
+    C & 1 & 1 & 6 & 7 & 5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\FloatBarrier
+
+L’espera mitjana és $(0+3+5)/3$, aproximadament 2,67 ticks. Les tres tasques acaben en un tram de 7 ticks i el procés roman ocupat durant tot el tram. Aquest cas permet seguir els despatxos i recalcular els agregats a partir dels temps de la taula.
+
+\subsection{Persistència amb PostgreSQL}
+\label{subsec:verificacio-persistencia}
+
+S’ha arrencat l’API compilada en local amb una instància temporal de PostgreSQL 17 i s’hi han aplicat les tres migracions del prototip. En primer lloc, s’ha demanat dues vegades la previsualització d’una càrrega de cinc tasques amb la mateixa llavor. Les dues respostes coincideixen. La consulta de l’escenari retorna un codi HTTP 404, que indica que l’escenari encara no existeix a la base de dades. Després de desar-lo explícitament, la consulta retorna les dades de la previsualització.
+
+Tot seguit, s’ha desat el cas de tres tasques de l’apartat~\ref{subsec:implementacio-exemple} i s’ha creat una comparació amb FIFO, prioritat estricta i prioritat amb envelliment. En tancar i tornar a arrencar l’API, la consulta HTTP retorna el mateix contingut que la creació, amb la instantània, les mètriques, els resultats per tasca i les traces. Una consulta directa a PostgreSQL confirma que les tres execucions tenen una traça desada i que, en conjunt, hi ha nou resultats individuals.
+
+En contrastar la resposta de l’API amb l’execució directa del motor, la mitjana d’espera de 2,33 ticks presenta una diferència a l’última xifra de la representació decimal. Les mètriques coincideixen a 14 xifres significatives i els resultats individuals i els esdeveniments coincideixen exactament. El resultat recuperat després del reinici conserva els mateixos valors que la resposta de creació.
+
+La prova de persistència cobreix el recorregut HTTP local amb la base de dades real. Al capítol anterior s’ha comprovat com es presenten els resultats i com es reprodueix la traça al navegador. El recorregut complet en el desplegament públic queda pendent de verificació.
+
+\subsection{Disseny dels experiments}
+
+En cada cas es mantenen fixos la llista ordenada de tasques, els temps d’arribada, les durades, les prioritats inicials i el nombre de processos. Es varia la política de despatx. La política amb envelliment fa servir un interval de dos ticks en tots els casos. Aquesta configuració s’ha triat perquè permet observar el canvi de puntuació en el segon cas petit. Cada execució s’ha repetit amb la mateixa entrada i ha retornat el mateix resultat, inclosa la traça.
+
+Les esperes s’expressen en ticks i es calculen des de l’arribada fins a l’inici del servei. També es recullen el nombre de tasques completades, el tram simulat, les tasques acabades per tick i la proporció de temps disponible en què els processos han estat ocupats. Els càlculs segueixen les definicions de l’apartat~\ref{subsec:implementacio-metriques}. En els casos de tres tasques, el percentil 95 (P95) coincideix amb l’espera màxima amb el mètode de càlcul emprat. Per interpretar aquests casos, és més clar seguir l’espera de cada tasca i consultar la decisió que l’ha produïda.
+
+\subsection{Casos controlats amb un procés}
+
+\subsubsection{Dues tasques pendents amb prioritats diferents}
+
+Es reprèn l’exemple de l’apartat~\ref{subsec:implementacio-exemple}. Al tick 4, A deixa el procés lliure. B i C han arribat al tick 1. B té prioritat inicial 1 i requereix tres ticks. C té prioritat inicial 5 i en requereix un. FIFO segueix l’ordre d’entrada i tria B. La prioritat estricta tria C. Amb envelliment, B i C reben la mateixa bonificació perquè han esperat el mateix temps. Per tant, també es tria C.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Esperes en el cas de prioritats diferents, en ticks.}
+  \label{tab:avaluacio-prioritats}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Política & A & B & C & Mitjana & Màxim \\
+    \midrule
+    FIFO & 0 & 3 & 6 & 3,00 & 6 \\
+    Prioritat estricta & 0 & 4 & 3 & 2,33 & 4 \\
+    Prioritat amb envelliment & 0 & 4 & 3 & 2,33 & 4 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\FloatBarrier
+
+Quan C passa al davant, espera tres ticks menys i B n’espera un més. L’espera mitjana i la màxima disminueixen en aquest cas. Les tres polítiques acaben totes les tasques al tick 8, amb 0,375 tasques per tick i una ocupació del 100\,\%. La diferència en l’ordre afecta el temps d’espera individual encara que el tram total sigui el mateix.
+
+\subsubsection{Una tasca acumula prou espera per canviar la tria}
+
+Una tasca de prioritat 9 ocupa l’únic procés des del tick 0 fins al tick 10. Una altra tasca, de prioritat inicial 1 i durada 2, també arriba al tick 0 i queda pendent. Al tick 9 arriba una tercera tasca de prioritat inicial 3 i durada 1. Quan el procés queda lliure, la prioritat estricta tria la tasca recent. Amb un interval d’envelliment de dos ticks, la tasca que porta deu ticks esperant assoleix una prioritat efectiva de 6 i la tasca recent conserva la de 3. Tant l’envelliment com FIFO trien la tasca que fa més temps que espera.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Esperes en el cas d’envelliment, en ticks.}
+  \label{tab:avaluacio-envelliment}
+  \begin{tabularx}{\textwidth}{@{}Xrrrrr@{}}
+    \toprule
+    Política & Primera & Antiga & Recent & Mitjana & Màxim \\
+    \midrule
+    FIFO & 0 & 10 & 3 & 4,33 & 10 \\
+    Prioritat estricta & 0 & 11 & 1 & 4,00 & 11 \\
+    Prioritat amb envelliment & 0 & 10 & 3 & 4,33 & 10 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\FloatBarrier
+
+Respecte de la prioritat estricta, amb envelliment la tasca que esperava des del tick 0 comença un tick abans i la recent, dos ticks més tard. Això redueix l’espera màxima i augmenta la mitjana. Les tres polítiques completen les tres tasques en 13 ticks, amb unes 0,231 tasques per tick i una ocupació del 100\,\%.
+
+\subsection{Càrrega generada amb tres processos}
+
+La càrrega conté 48 tasques i es genera amb la llavor 12345. Les arribades se situen entre els ticks 0 i 14, les durades van d’1 a 8 ticks i les prioritats inicials van d’1 a 4. Els tipus són correu i informe. S’ha comprovat que la mateixa llavor i els mateixos paràmetres tornen a generar la mateixa llista de tasques, en el mateix ordre. Les tres polítiques reben aquesta llista i disposen de tres processos.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Temps d’espera de les 48 tasques, en ticks.}
+  \label{tab:avaluacio-espera-global}
+  \begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+    \toprule
+    Política & Mitjana & Mediana & P95 & Màxim \\
+    \midrule
+    FIFO & 24,98 & 22 & 53 & 55 \\
+    Prioritat estricta & 28,10 & 27 & 55 & 56 \\
+    Prioritat amb envelliment & 25,48 & 22 & 53 & 55 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\FloatBarrier
+
+FIFO obté l’espera mitjana més baixa de les tres execucions en aquesta càrrega (taula~\ref{tab:avaluacio-espera-global}). Totes completen les 48 tasques. La prioritat estricta ho fa en 75 ticks, amb 0,640 tasques per tick i una ocupació del 98,67\,\%. FIFO i la prioritat amb envelliment ho fan en 77 ticks, amb 0,623 tasques per tick i una ocupació del 96,10\,\%. L’ordre dels despatxos pot escurçar el tram total i alhora fer que algunes tasques passin més temps a la cua.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Espera mitjana, en ticks, per prioritat inicial en la càrrega generada.}
+  \label{tab:avaluacio-espera-prioritat}
+  \begin{tabular}{@{}rrrrr@{}}
+    \toprule
+    Prioritat inicial & Tasques & FIFO & Estricta & Amb envelliment \\
+    \midrule
+    1 & 17 & 26,88 & 50,00 & 29,82 \\
+    2 & 5  & 19,80 & 30,40 & 23,00 \\
+    3 & 10 & 25,20 & 23,30 & 25,10 \\
+    4 & 16 & 24,44 & 7,13 & 21,88 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\FloatBarrier
+
+La taula~\ref{tab:avaluacio-espera-prioritat} mostra com es reparteix l’espera. Amb la prioritat estricta, les tasques de prioritat 4 esperen, de mitjana, 7,13 ticks, mentre que les de prioritat 1 n’esperen 50. Amb envelliment, aquests valors són 21,88 i 29,82 ticks, respectivament. Entre les tasques de prioritat 1, l’espera màxima passa de 56 a 50 ticks respecte de la prioritat estricta. L’envelliment escurça l’espera del grup amb menys prioritat en comparació amb la prioritat estricta i allarga la del grup amb més prioritat. Respecte de FIFO, el grup de prioritat 1 encara espera 2,94 ticks més de mitjana.
+
+\Needspace{0.35\textheight}
+\subsection{Abast dels resultats i criteris verificats}
+
+Els casos petits permeten explicar per què es tria una tasca concreta i seguir l’efecte d’aquesta tria fins a les mètriques. La càrrega generada mostra com canvia la lectura quan s’examina l’espera per grup, a més de la mitjana global. Amb una sola llavor i un interval d’envelliment, els valors descriuen les càrregues estudiades. Per estimar si els patrons es mantenen caldria variar les llavors, la capacitat disponible i els paràmetres d’arribada i envelliment. Els ticks descriuen el model virtual. La latència de l’API i el rendiment de la infraestructura requeririen mesures de temps reals.
+
+La generació repetida i el contrast amb el cas manual aporten evidència per als requisits de preparació de l’escenari i correcció del motor (RF1, RF2, RQ1 i RQ2). Les execucions amb una instantània comuna i la consulta posterior al reinici cobreixen la comparació i la persistència local (RF3, RF4 i RQ4). La lectura de mètriques i l’avanç manual per la traça amb moviment reduït, observats al capítol anterior, aporten evidència per a RF5, RF6 i RQ3 en el recorregut provat. L’abast de cada comprovació queda delimitat per l’entorn i les càrregues descrits.

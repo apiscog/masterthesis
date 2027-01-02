@@ -36,6 +36,7 @@
 # Documentacion propia de cada proyecto LaTeX.
 !/PAC_*/README.md
 !/PAC_4/evidencies/registre.md
+!/PAC_4/evidencies/experiments-avaluacio.mjs
 !/PAC_4/bibliografia/*.csl
 !/PAC_4/exportacio/*.ps1
 !/PAC_4/figures/planificacio-pac3.py
