@@ -1,0 +1,132 @@
+\section{Comportament ètic i global i limitacions}
+\label{sec:comportament-etic-global-limitacions}
+
+En el disseny de QueueScope, el comportament ètic i global es concreta
+en l’ús de dades sintètiques, la manera de mostrar com es reparteix
+l’espera entre les tasques i les opcions de consulta dels resultats.
+D’acord amb les orientacions per als treballs finals, el capítol examina
+aquestes decisions des de la perspectiva de la sostenibilitat,
+la responsabilitat ètica i social i la diversitat \parencite{uoc2022cceg}.
+Les comprovacions del capítol~\ref{sec:verificacio-avaluacio} ajuden a
+delimitar què s’ha pogut avaluar amb el prototip.
+
+\subsection{Sostenibilitat i ús dels recursos}
+
+QueueScope permet comparar polítiques abans de provar-les sobre un
+servei en funcionament. El rellotge virtual avança fins a l’esdeveniment
+següent sense esperar que transcorri la durada real de cada tasca. A més,
+la consulta d’una comparació desada recupera els resultats i la traça
+sense repetir la simulació, tal com es comprova a
+l’apartat~\ref{subsec:verificacio-persistencia}. Conservar la traça té
+un cost d’emmagatzematge. Aquest cost s’ha d’interpretar juntament amb la
+possibilitat de tornar a explicar una decisió sense executar de nou les
+polítiques.
+
+En l’experiment de 48 tasques, la prioritat estricta ocupa un percentatge
+més alt de la capacitat simulada que FIFO. Les dues polítiques executen
+les mateixes durades de servei. Amb prioritat estricta, aquests temps
+es reparteixen en un tram total de 75 ticks, mentre que amb FIFO el tram
+és de 77 ticks. El percentatge d’ocupació és més alt perquè la mateixa
+feina es completa en un tram més curt amb tres processos. Per valorar
+un possible estalvi energètic caldria mesurar el consum en un entorn
+identificat, amb una càrrega comparable i una unitat com ara l’energia
+per comparació completada.
+
+L’objectiu de desenvolupament sostenible (ODS) 9 de l’Agenda 2030
+inclou l’ús eficient dels recursos en la millora de les infraestructures
+\parencite{un2015agenda2030}. El prototip aporta una manera d’estudiar
+aquest criteri perquè permet examinar què es pot aconseguir canviant la
+planificació amb una capacitat fixa. L’avaluació s’ha limitat a la
+capacitat simulada. El consum del navegador, de l’API i de la base de
+dades queda fora de les mesures fetes.
+
+\subsection{Responsabilitat social, privacitat i criteris de prioritat}
+
+La botiga de la memòria serveix per donar context als exemples. Els
+escenaris avaluats són sintètics i s’han preparat sense comandes, dades
+de clients ni registres d’un servei real. Els experiments es poden
+compartir amb els paràmetres i la llavor amb què s’han generat. El model
+conserva les dades necessàries per reconstruir la càrrega i explicar els
+despatxos, com els temps d’arribada, la durada o la prioritat. Els camps
+de text, com el nom de l’escenari i el tipus de tasca, admeten etiquetes
+lliures. En una demostració compartida, convé fer servir noms ficticis
+també en aquests camps, ja que formen part de les dades desades.
+
+\Needspace{4\baselineskip}
+La prioritat inicial és un atribut de la tasca definit en l’escenari.
+La plataforma permet observar les conseqüències de fer servir aquest
+atribut per ordenar el servei. Per exemple, l’execució amb prioritat
+estricta redueix l’espera de les tasques de prioritat 4 de la
+taula~\ref{tab:avaluacio-espera-prioritat}, mentre que les de prioritat
+1 esperen més que amb FIFO. L’envelliment redueix part d’aquesta
+diferència. La traça permet comprovar com s’ha produït un despatx i el
+resum per grup permet veure si l’efecte es concentra en determinades
+tasques.
+
+En un servei real, la decisió inclouria justificar quines tasques
+mereixen atenció preferent i quin retard poden assumir les altres.
+En l’exemple de la botiga, un equip podria donar preferència a les
+confirmacions de comanda i establir alhora un temps màxim acceptable
+per als informes. Aquest segon criteri obligaria a revisar les esperes
+del grup afectat abans d’adoptar una política. L’equitat entre tasques
+és una propietat del servei simulat. Avaluar-ne els efectes sobre
+persones requeriria identificar qui depèn de cada procés i quines
+conseqüències té el retard.
+
+\subsection{Diversitat i accés als resultats}
+
+La interfície ofereix una via de lectura amb taules i text. Les taules
+identifiquen les unitats de les mètriques i permeten consultar què passa
+amb les esperes de cada grup. Durant la reproducció, el text indica
+l’esdeveniment actiu i el motiu del despatx. Així es pot seguir la decisió
+encara que el canvi de posició de les tasques costi de percebre a la
+vista animada.
+
+La comprovació descrita a
+l’apartat~\ref{subsec:comprovacio-interficie-desplegament} es va fer en
+un navegador d’escriptori amb la preferència de moviment reduït
+activada. Es va poder avançar manualment fins a un despatx i consultar-ne
+l’estat. Aquesta prova es refereix a un recorregut concret. Una revisió
+més àmplia hauria de comprovar si es pot completar el recorregut amb el
+teclat, si el focus és visible i si un lector de pantalla pot comunicar
+els canvis rellevants. Les pautes WCAG 2.2 del W3C ofereixen criteris per a
+aquesta revisió \parencite{w3c2024wcag22}.
+
+La diversitat també afecta qui pot interpretar els resultats. Les
+etiquetes en català i les explicacions de les unitats faciliten la
+lectura a qui coneix el problema de la cua però encara no està
+familiaritzat amb el simulador. La comprensió de l’eina per part de
+persones amb nivells diferents d’experiència tècnica queda per
+contrastar amb proves d’ús.
+
+\Needspace{0.47\textheight}
+\subsection{Limitacions del model i de la verificació}
+
+\textbf{Model de la cua.} El nombre de processos es fixa per escenari,
+els processos tenen la mateixa capacitat i un servei iniciat continua
+fins que acaba. Cada tasca té una durada de servei fixada a l’entrada.
+La comparació deixa fora les interrupcions, les fallades, els reintents
+i l’ajust dinàmic de la capacitat. Si algun d’aquests factors és habitual
+en un servei real, caldria incorporar-lo al model abans de traslladar-hi
+els resultats.
+
+\textbf{Representativitat.} Els dos casos de tres tasques s’han construït
+per observar decisions concretes. La càrrega de 48 tasques té una sola
+llavor i l’envelliment s’ha provat amb el mateix interval en tots els
+casos. Repetir l’execució amb les mateixes dades comprova
+la reproduïbilitat. Per saber com varia l’efecte entre càrregues, caldria
+canviar les llavors, els patrons d’arribada i la capacitat disponible.
+Com que el motor processa un conjunt finit de tasques fins que acaba,
+les proves permeten estudiar esperes llargues dins d’aquest conjunt.
+La inanició, entesa com un ajornament indefinit sota noves arribades,
+requeriria un plantejament experimental diferent.
+
+\textbf{Entorns de prova.} El recorregut web s’ha observat en local amb
+un servei de prova que guardava les dades en memòria. La persistència
+s’ha comprovat mitjançant peticions HTTP a l’API amb PostgreSQL local,
+inclosa la recuperació després d’un reinici. Queda pendent verificar la
+creació i la consulta d’una comparació al desplegament públic. El
+capítol~\ref{sec:verificacio-avaluacio} aporta dades de la simulació i
+comprovacions funcionals. Per caracteritzar la capacitat del prototip
+amb peticions concurrents caldria mesurar el temps de resposta i l’ús de
+recursos sota una càrrega definida.
