@@ -45,6 +45,37 @@ durant més temps. Per valorar si convé separar l’execució en un
 procés propi, caldria mesurar la càrrega i la latència de l’API.
 Els processos de treball que es configuren en un escenari
 representen la capacitat disponible dins del model.
+
+La taula~\ref{tab:arquitectura-tecnologies} recull les tecnologies
+principals i la funció que assumeix cadascuna.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Tecnologies principals de QueueScope i funció dins del sistema.}
+  \label{tab:arquitectura-tecnologies}
+  \begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}X@{}}
+    \toprule
+    Tecnologia & Funció dins del sistema \\
+    \midrule
+    TypeScript i Node.js &
+      TypeScript permet comprovar els tipus del codi abans d’executar-lo.
+      Node.js executa l’API i el motor al servidor. \\
+    React i Vite &
+      React construeix les pantalles. Vite compila i empaqueta el codi
+      web que es publica perquè el navegador el pugui carregar. \\
+    TanStack Query &
+      Gestiona les consultes a l’API i manté l’estat de càrrega, error i
+      disponibilitat de les dades a la web. \\
+    NestJS i Zod &
+      NestJS organitza les operacions HTTP de l’API. Zod valida les
+      dades segons els esquemes compartits amb la web i el motor. \\
+    Prisma i PostgreSQL &
+      Prisma proporciona el client amb què l’API accedeix a les dades
+      i l’eina que aplica les migracions. PostgreSQL conserva els
+      escenaris i les execucions. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 \FloatBarrier
 
 \subsection{Model de domini i contractes compartits}
@@ -234,7 +265,8 @@ desada. Això permet comprovar l’ordre dels passos i l’estat
 reconstruït sense executar l’animació ni tornar a engegar el motor.
 
 \Needspace{0.40\textheight}
-\subsection{Configuració del desplegament}
+\subsection{Integració contínua i desplegament}
+\label{subsec:arquitectura-desplegament}
 
 L’entorn local utilitza processos separats per a la web i
 l’API. Docker Compose, que permet definir i engegar serveis
@@ -251,13 +283,42 @@ figura~\ref{fig:arquitectura-desplegament}.
   \label{fig:arquitectura-desplegament}
 \end{figure}
 
-Vercel allotja els fitxers de la web. El navegador els carrega
-i envia les peticions al servei de l’API, allotjat a Render.
-Neon proporciona la base PostgreSQL. La configuració de Render
-preveu aplicar les migracions abans d’iniciar l’API.
-L’apartat~\ref{subsec:comprovacio-interficie-desplegament} explica
-què s’ha pogut comprovar a la web pública i quins passos del
-recorregut encara s’hi han de verificar.
+La integració contínua (CI) automatitza les comprovacions del codi.
+La publicació té una configuració pròpia per a la web i una altra per
+a l’API. El procediment documentat de posada en marxa connecta tots dos
+serveis a la branca principal del mateix repositori GitHub.
+
+\begin{enumerate}
+  \item \textbf{Comprovació del codi a GitHub Actions.} Una sol·licitud
+  d’incorporació de canvis o una actualització de la branca principal
+  activa el flux. GitHub Actions prepara Node.js~24, instal·la les
+  dependències fixades amb \texttt{npm ci} i genera el client de
+  Prisma. A continuació, comprova el format, analitza el codi i els
+  tipus, executa les proves i compila els paquets. El flux versionat
+  acaba amb la compilació.
+
+  \item \textbf{Publicació de la web a Vercel.} Vercel instal·la les
+  dependències des de l’arrel del repositori, compila el paquet de
+  contractes i genera amb Vite els fitxers de la interfície. El servei
+  publica la sortida d’\texttt{apps/web/dist}. Si s’obre directament
+  l’adreça d’un escenari o d’una comparació, Vercel lliura
+  \texttt{index.html} perquè la web pugui interpretar la ruta al
+  navegador.
+
+  \item \textbf{Arrencada de l’API a Render.} Render genera el client
+  de Prisma i compila, per ordre, els contractes, el motor i l’API.
+  La comanda d’arrencada aplica primer les migracions pendents a
+  PostgreSQL, allotjat a Neon. Si aquest pas acaba correctament,
+  s’inicia l’API i Render pot comprovar que respon a
+  \texttt{/health}.
+\end{enumerate}
+
+La web incorpora l’adreça pública de l’API en el moment de la
+compilació. L’API permet les peticions del navegador des de l’origen
+configurat per a Vercel. Les dades de connexió a Neon es configuren
+al servei de Render, amb una connexió per al funcionament ordinari i
+una de directa per a les migracions. L’apartat~\ref{subsec:comprovacio-interficie-desplegament}
+recull les comprovacions fetes a l’entorn públic.
 \FloatBarrier
 
 \subsection{Comprovació de les fronteres}
@@ -268,8 +329,8 @@ sobre una mateixa entrada i el registre de la configuració escollida.
 Una prova automatitzada de l’API comprova que es pugui crear i
 recuperar una comparació amb la mateixa instantània. Fa servir
 un doble de persistència. La recuperació amb
-PostgreSQL local es contrasta amb la comprovació manual descrita
-al capítol anterior. A la web, la prova de reconstrucció comprova
+PostgreSQL local s’ha comprovat en la prova descrita a
+l’apartat~\ref{subsec:verificacio-persistencia}. A la web, la prova de reconstrucció comprova
 que es pugui aplicar un sol esdeveniment encara que n’hi hagi
 diversos en el mateix tick.
 
